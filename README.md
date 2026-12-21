@@ -37,15 +37,19 @@ pizzas-alex/
 ├── public/              ← Lo que se publica en internet
 │   ├── index.html       ← Diseño y funcionamiento (casi nunca se toca)
 │   ├── menu.js          ← CARTA Y CONFIGURACIÓN (lo que se edita)
-│   ├── logo.webp        ← Logo del restaurante
-│   ├── icono.jpg        ← Ícono de la pestaña del navegador
+│   ├── logo.svg         ← Logo del restaurante (vector, se ve nítido en cualquier tamaño)
+│   ├── icono.svg        ← Ícono de la pestaña del navegador (la tajada)
+│   ├── icono-180.png    ← Ícono al guardar la página en el celular
 │   └── pago-qr.png      ← QR de pago por transferencia (de prueba)
 ├── qr/                  ← QR que abre la carta (para imprimir, no se publica)
 │   ├── qr-carta-pizzas-alex.png   ← versión con logo, lista para imprimir
 │   └── qr-carta-simple.png        ← solo el código
 ├── marca/               ← Material de marca (no se publica)
-│   ├── carta-pizzas-alex.png
-│   └── logo-pizzas-alex.png
+│   ├── carta-pizzas-alex.png      ← carta original (referencia)
+│   ├── logo-pizzas-alex.svg       ← logo en vector, fondo transparente
+│   ├── logo-pizzas-alex-HD.png    ← logo en PNG grande, para imprimir o redes
+│   ├── icono-pizzas-alex.svg      ← solo la tajada
+│   └── fuente/                    ← script y fuente para regenerar el logo
 ├── wrangler.jsonc       ← Configuración de Cloudflare
 └── README.md
 ```
