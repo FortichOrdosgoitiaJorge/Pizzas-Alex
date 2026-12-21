@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#013a10">
+<meta name="robots" content="noindex">
+<title>Propuesta · Pizzas Alex</title>
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800;900&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#013a10;--s1:#03481a;--s2:#055420;--line:#13702f;--y:#FFD21F;--y2:#F5C211;--o:#E9C64A;--t:#fff;--t2:#e4efdc;--t3:#a9c9a6;--wa:#25D366;--wad:#063b1d;--r:20px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{background:radial-gradient(700px 520px at 85% 8%,rgba(40,170,60,.35),transparent 70%),radial-gradient(600px 600px at 0% 55%,rgba(20,140,45,.28),transparent 70%),var(--bg)}
+.app{max-width:520px;margin:0 auto;padding:18px 16px calc(110px + env(safe-area-inset-bottom))}
+h1,h2,.num{font-family:'Playfair Display',Georgia,serif}
+a{color:inherit}
+.tag{display:block;width:max-content;margin:0 auto;font-size:12px;font-weight:700;color:var(--o);border:1px solid rgba(245,194,17,.45);border-radius:99px;padding:4px 12px}
+.logo{display:block;width:100%;max-width:330px;margin:10px auto 0;filter:drop-shadow(0 10px 22px rgba(0,20,4,.45))}
+h1{font-size:30px;line-height:1.1;text-align:center;margin:10px 0 8px}
+h1 em{font-style:normal;color:var(--y)}
+.lead{text-align:center;color:var(--t2);margin:0 0 6px}
+h2{font-size:23px;margin:34px 0 12px}
+h2 em{font-style:normal;color:var(--y)}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+/* hoy vs nuevo */
+.vs{display:grid;gap:10px}
+.vs .card{padding:14px 16px}
+.vs b{display:block;font-size:13px;letter-spacing:.3px;margin-bottom:6px}
+.vs ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--t2)}
+.vs li{display:flex;gap:9px}
+.vs li::before{flex:none;width:18px;text-align:center;font-weight:800}
+.old b{color:#ffb3a3}.old li::before{content:"✕";color:#ffb3a3}
+.new{border-color:var(--y2);background:#044a18}.new b{color:var(--y)}.new li::before{content:"✓";color:var(--wa)}
+/* precios */
+.price{position:relative;overflow:hidden}
+.price+.price{margin-top:12px}
+.price .k{font-size:13px;font-weight:700;color:var(--o)}
+.price .num{font-variant-numeric:lining-nums;font-size:42px;font-weight:900;line-height:1;color:var(--y);margin:6px 0 2px}
+.price .num small{font:600 15px Inter,sans-serif;color:var(--t2)}
+.price .sub{font-size:13px;color:var(--t3);margin:0 0 12px}
+.price ul{margin:0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:8px;font-size:14.5px;color:var(--t2)}
+.price li{display:flex;gap:10px}
+.price li::before{content:"✓";color:var(--y);font-weight:800;flex:none}
+.main{border:2px solid var(--y2)}
+/* pago */
+.pay{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--y2);color:#1f2a00;border-radius:var(--r);padding:16px 18px}
+.pay span{font-size:14px;font-weight:700;line-height:1.3}
+.pay b{font-variant-numeric:lining-nums;font-family:'Playfair Display',serif;font-size:26px;white-space:nowrap}
+/* se paga sola */
+.roi{display:flex;gap:14px;align-items:center}
+.roi .pz{flex:none;width:64px;height:64px;border-radius:18px;background:#044a18;display:flex;align-items:center;justify-content:center}
+.roi .pz img{width:52px}
+.roi p{margin:0;font-size:15px;color:var(--t2)}
+.roi p b{color:var(--y)}
+/* extras */
+.ex{display:grid;gap:8px}
+.ex div{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px}
+.ex div small{display:block;font-size:12px;color:var(--t3)}
+.ex div b{color:var(--y);font-size:14px;text-align:right;flex:none;max-width:42%}
+/* pasos */
+.steps{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--t2)}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--y2);color:#1f2a00;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.steps b{color:var(--t)}
+.note{font-size:12px;color:var(--t3);text-align:center;margin:26px 0 0;line-height:1.6}
+.try{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;height:52px;border-radius:14px;border:1px solid var(--y2);color:var(--y);font-weight:800;text-decoration:none}
+/* barra fija */
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(1,50,14,.96) 35%);z-index:5}
+.bar a{max-width:492px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border-radius:16px;background:var(--wa);color:var(--wad);font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 10px 30px rgba(37,211,102,.25)}
+.bar svg{width:22px;height:22px}
+a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <span class="tag">Propuesta para Super Pizzas Alex</span>
+  <img class="logo" src="logo.svg" alt="Super Pizzas Alex Fast Food" width="530" height="336">
+  <h1>Que los pedidos te lleguen <em>listos</em></h1>
+  <p class="lead">El cliente arma su pedido en la carta y te llega por WhatsApp completo, sumado y con su dirección.</p>
+  <a class="try" href="./">Probar la carta →</a>
+
+  <h2>Hoy <em>vs.</em> con la carta</h2>
+  <div class="vs">
+    <div class="card old"><b>Hoy</b><ul>
+      <li>Se manda una foto de la carta y el cliente escribe el pedido a mano</li>
+      <li>Hay que preguntar dirección, referencia y cómo va a pagar</li>
+      <li>El total se suma a mano y es fácil equivocarse</li>
+    </ul></div>
+    <div class="card new"><b>Con la carta digital</b><ul>
+      <li>El pedido llega ordenado, con cantidades, tamaños y notas</li>
+      <li>Ya viene el total, el nombre, la dirección y el punto de referencia</li>
+      <li>Ya dice si es domicilio o recoger, y si paga en efectivo o transferencia</li>
+      <li>WhatsApp responde solo con el enlace de la carta, también de noche</li>
+    </ul></div>
+  </div>
+
+  <h2>La <em>inversión</em></h2>
+  <div class="card price main">
+    <div class="k">Montaje · se paga una sola vez</div>
+    <div class="num" id="pMontaje"></div>
+    <p class="sub">Todo listo para empezar a recibir pedidos.</p>
+    <ul>
+      <li>Carta digital con su logo, colores y todos sus productos</li>
+      <li>Pedidos completos directo a su WhatsApp</li>
+      <li>Logo redibujado en alta calidad, para redes e impresión</li>
+      <li>QR listo para imprimir en mesas, mostrador y cajas de domicilio</li>
+      <li>WhatsApp Business configurado: bienvenida, ausencia y respuestas rápidas</li>
+      <li>Publicada en internet, sin costo de hosting</li>
+    </ul>
+  </div>
+  <div class="card price">
+    <div class="k">Mantenimiento mensual</div>
+    <div class="num"><span id="pMes"></span> <small>/ mes</small></div>
+    <p class="sub">Para que la carta esté siempre al día.</p>
+    <ul>
+      <li>Cambios de precios, platos y promociones cuando los necesiten</li>
+      <li>Soporte directo por WhatsApp</li>
+      <li>La página siempre en línea</li>
+    </ul>
+  </div>
+  <div class="pay"><span>Para empezar<br>(montaje + primer mes)</span><b id="pTotal"></b></div>
+
+  <h2>Se paga <em>sola</em></h2>
+  <div class="card roi">
+    <div class="pz"><img src="icono.svg" alt=""></div>
+    <p id="roiTxt"></p>
+  </div>
+
+  <h2>Extras <em>opcionales</em></h2>
+  <div class="ex" id="extras"></div>
+
+  <h2>Cómo <em>arrancamos</em></h2>
+  <ol class="steps">
+    <li><span><b>Revisamos juntos</b> la carta, los precios y el número de WhatsApp.</span></li>
+    <li><span><b>En 1 a 2 días</b> queda en línea con su número y el QR para imprimir.</span></li>
+    <li><span><b>Configuro el WhatsApp Business</b> para que responda solo con el enlace.</span></li>
+    <li><span><b>Empiezan a recibir pedidos</b> ordenados desde el primer día.</span></li>
+  </ol>
+
+  <p class="note">Precios en pesos colombianos.<br>Propuesta de <b>Jorge Andrés Fortich Ordosgoitia</b>, ingeniero de sistemas.</p>
+</main>
+
+<div class="bar"><a id="go" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg>Quiero empezar</a></div>
+
+<script>
+{
+/* ======================================================
+   PRECIOS DE LA PROPUESTA (cámbialos aquí, sin puntos)
+   ====================================================== */
+const P = {
+  montaje: 150000,
+  mensual: 30000,
+  // Producto de referencia para "Se paga sola"
+  ref: {nombre: "una pizza mediana", precio: 28000},
+  extras: [
+    {n: "Fotos de los productos", d: "Sesión con celular en el local, editadas", p: "Desde $60.000"},
+    {n: "Dominio propio", d: "Ej: pizzasalex.com · incluye configuración", p: "Desde $80.000 / año"},
+    {n: "Stickers o habladores con el QR", d: "Diseño listo para imprimir", p: "Desde $30.000"}
+  ],
+  // WhatsApp de Jorge (57 + celular)
+  whatsapp: "573234632125"
+};
+
+const fmt = n => "$" + n.toLocaleString("es-CO");
+const $ = s => document.querySelector(s);
+$("#pMontaje").textContent = fmt(P.montaje);
+$("#pMes").textContent = fmt(P.mensual);
+$("#pTotal").textContent = fmt(P.montaje + P.mensual);
+const diario = Math.round(P.mensual / 30 / 100) * 100;
+$("#roiTxt").innerHTML = `La mensualidad cuesta <b>${fmt(P.mensual)}</b>, casi lo mismo que <b>${P.ref.nombre} (${fmt(P.ref.precio)})</b>. Son unos <b>${fmt(diario)} al día</b>: con un solo pedido extra al mes ya se pagó.`;
+$("#extras").innerHTML = P.extras.map(e => `<div><span>${e.n}<small>${e.d}</small></span><b>${e.p}</b></div>`).join("");
+$("#go").href = "https://wa.me/" + P.whatsapp + "?text=" + encodeURIComponent("Hola Jorge, vi la propuesta y quiero empezar con la carta digital de Pizzas Alex 🍕");
+}
+</script>
+</body>
+</html>

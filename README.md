@@ -37,6 +37,7 @@ pizzas-alex/
 ├── public/              ← Lo que se publica en internet
 │   ├── index.html       ← Diseño y funcionamiento (casi nunca se toca)
 │   ├── menu.js          ← CARTA Y CONFIGURACIÓN (lo que se edita)
+│   ├── propuesta.html   ← Pantalla de costos para el dueño (/propuesta)
 │   ├── logo.svg         ← Logo del restaurante (vector, se ve nítido en cualquier tamaño)
 │   ├── icono.svg        ← Ícono de la pestaña del navegador (la tajada)
 │   ├── icono-180.png    ← Ícono al guardar la página en el celular
@@ -151,6 +152,16 @@ npx wrangler dev
 ```
 
 Abre la dirección local que aparece en la terminal.
+
+---
+
+## Propuesta de costos
+
+Pantalla para mostrarle al dueño la inversión: https://pizzas-alex.platos.workers.dev/propuesta
+
+- No aparece en la carta; solo la ve quien tenga el enlace.
+- Los precios, los extras y el WhatsApp del botón "Quiero empezar" se cambian al inicio del `<script>` de `public/propuesta.html` (objeto `P`).
+- Al cerrar el trato se puede borrar el archivo.
 
 ---
 
