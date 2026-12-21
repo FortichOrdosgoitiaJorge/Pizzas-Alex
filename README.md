@@ -1,0 +1,185 @@
+# Super Pizzas Alex · Carta digital con pedidos por WhatsApp
+
+Carta web de **Super Pizzas Alex Fast Food**. El cliente arma su pedido desde el celular y lo envía por WhatsApp al restaurante, completo y con el total sumado.
+
+**Sitio:** se agrega aquí cuando el Worker `pizzas-alex` esté conectado en Cloudflare.
+
+---
+
+## Qué hace
+
+- Carta completa por categorías: Pizzas, Perros, Salchipapas, Picadas y Bebidas.
+- Pizzas por tamaño: porción, mediana (8 porciones) o familiar (12 porciones), con o sin borde de queso.
+- Buscador, platos destacados ("Para antojarse") y accesos rápidos por categoría.
+- Ficha de cada plato con opciones, cantidad y notas.
+- Carrito con total automático, botón para vaciarlo y sugerencia de bebida.
+- Entrega a **domicilio** o para **recoger**.
+- Pago en **efectivo** o por **transferencia**, con QR y llave para copiar.
+- Envía el pedido ordenado al WhatsApp del negocio.
+
+### Reglas de pedido
+
+| Entrega | Pago | Qué pasa |
+|---|---|---|
+| Domicilio | Efectivo | Paga al recibir. |
+| Domicilio | Transferencia | Paga antes y envía el comprobante por WhatsApp. |
+| Recoger | Efectivo | Se prepara cuando el cliente avisa que va en camino. |
+| Recoger | Transferencia | Paga antes y envía el comprobante por WhatsApp. |
+
+La página **no guarda datos** de los clientes ni procesa pagos. Todo llega por WhatsApp al restaurante.
+
+---
+
+## Estructura del proyecto
+
+```
+pizzas-alex/
+├── public/              ← Lo que se publica en internet
+│   ├── index.html       ← Diseño y funcionamiento (casi nunca se toca)
+│   ├── menu.js          ← CARTA Y CONFIGURACIÓN (lo que se edita)
+│   ├── logo.webp        ← Logo del restaurante
+│   ├── icono.jpg        ← Ícono de la pestaña del navegador
+│   └── pago-qr.png      ← QR de pago por transferencia (de prueba)
+├── marca/               ← Material de marca (no se publica)
+│   ├── carta-pizzas-alex.png
+│   └── logo-pizzas-alex.png
+├── wrangler.jsonc       ← Configuración de Cloudflare
+└── README.md
+```
+
+---
+
+## Cómo hacer cambios
+
+Casi todo se cambia en **`public/menu.js`**. Al guardar en GitHub, Cloudflare publica la nueva versión sola en uno o dos minutos (cuando el repositorio esté conectado).
+
+### Cambiar un precio
+
+Busca el plato y cambia el número después de `p:` (sin puntos ni signo de pesos):
+
+```js
+{n:"Sencillo", p:10000},   // $10.000
+{n:"Sencillo", p:11000},   // $11.000
+```
+
+### Cambiar los precios de las pizzas
+
+Todos los sabores usan la misma lista de tamaños (`TAM`), al inicio de `menu.js`. `v` son los tamaños y `pr` sus precios, **en el mismo orden**:
+
+```js
+const TAM = {t:"Elige el tamaño", v:["Porción","Mediana · 8 porciones", ...], pr:[5000,28000, ...]};
+```
+
+### Agregar un sabor de pizza
+
+```js
+{n:"Mexicana", p:5000, d:PD, o:TAM},
+```
+
+### Agregar un plato
+
+Copia una línea parecida dentro de la categoría y cambia los datos:
+
+```js
+{n:"Nombre del plato", p:20000, d:"Ingredientes o descripción."},
+```
+
+### Quitar un plato
+
+Borra su línea completa, la que empieza con `{n:` y termina con `},`.
+
+### Destacar un plato en "Para antojarse"
+
+Agrega `f:1`:
+
+```js
+{n:"Hawaiana", p:5000, d:PD, o:TAM, f:1},
+```
+
+### Poner foto a un plato
+
+1. Sube la foto a la carpeta `public/`, por ejemplo `pizza-hawaiana.jpg`. Lo ideal es una foto cuadrada y que pese poco, menos de 300 KB.
+2. Agrega `img:"pizza-hawaiana.jpg"` al plato.
+
+### Cambiar el WhatsApp, la llave de pago o quitar la etiqueta de demo
+
+Al inicio de `menu.js`:
+
+```js
+window.CONFIG = {
+  WHATSAPP: "573106473181",     // 57 + celular, sin espacios ni "+"
+  llavePago: "...",             // llave o número de cuenta
+  demo: false                   // false = sin etiqueta "Versión demo"
+};
+```
+
+### Cambiar el QR de pago
+
+Reemplaza `public/pago-qr.png` por el QR real del negocio, con el **mismo nombre de archivo**.
+
+### Antes de guardar
+
+- Cada plato termina en `},` (con coma).
+- No se borraron llaves `{ }`, corchetes `[ ]` ni comillas `" "`.
+- Los precios van sin puntos: `28000`, no `28.000`.
+
+Si algo se daña, en GitHub puedes volver a la versión anterior desde el historial del archivo (**History**).
+
+---
+
+## Publicación
+
+Se publica en **Cloudflare Workers** (plan gratis), igual que Vibras Grill y Hola Fast Food.
+
+- **Automática:** cada cambio guardado en la rama principal se publica solo (Worker `pizzas-alex`, conectado a este repositorio).
+- **Manual (desde el PC):** con Node.js instalado, desde la carpeta del proyecto:
+  ```
+  npx wrangler deploy
+  ```
+
+### Probar antes de publicar (opcional)
+
+```
+npx wrangler dev
+```
+
+Abre la dirección local que aparece en la terminal.
+
+---
+
+## WhatsApp automatizado (sin costo)
+
+La línea del restaurante ya es **WhatsApp Business**. Desde la app, en *Herramientas para la empresa*:
+
+- **Mensaje de bienvenida:** responde solo con el enlace de la carta cuando un cliente escribe.
+- **Mensaje de ausencia:** fuera del horario, responde con el mismo enlace.
+- **Respuestas rápidas:** por ejemplo `/carta` para enviar el enlace y `/recibido` para confirmar un pedido.
+
+---
+
+## Pendientes antes de la entrega final
+
+- [ ] Cambiar `CONFIG.WHATSAPP` al número del negocio (`573106473181`); hoy está el número de prueba
+- [ ] QR de pago real (`public/pago-qr.png`) y llave en `CONFIG.llavePago`
+- [ ] `CONFIG.demo` en `false`
+- [ ] Confirmar si se puede recoger en el local
+- [ ] Confirmar si la porción aplica para todos los sabores
+- [ ] Ingredientes o descripción de perros, salchipapas y picadas
+- [ ] Dirección del local y horario
+- [ ] Tarifas o zonas de domicilio
+- [ ] Fotos de los platos
+- [ ] Imagen para compartir el enlace (og.jpg)
+- [ ] Revisar textos y precios con el dueño
+- [ ] Pruebas en Android, iPhone y navegador de Instagram
+
+---
+
+## Seguridad
+
+- Cuentas de Cloudflare y GitHub con contraseña fuerte y **verificación en dos pasos**.
+- No subir contraseñas ni datos privados a este repositorio.
+- Lo ideal es que el repositorio sea **privado**.
+
+---
+
+Desarrollado por **Jorge Andrés Fortich Ordosgoitia**, ingeniero de sistemas.
