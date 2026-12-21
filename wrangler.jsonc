@@ -3,6 +3,10 @@
   // "name" es el nombre del Worker: la dirección queda pizzas-alex.<tu-subdominio>.workers.dev
   "name": "pizzas-alex",
   "compatibility_date": "2026-12-21",
+  // Publica en la dirección pizzas-alex.platos.workers.dev
+  "workers_dev": true,
+  // Sin direcciones de vista previa por cada versión
+  "preview_urls": false,
   "assets": {
     // Solo se publica lo que está dentro de public/
     "directory": "./public"

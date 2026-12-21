@@ -2,7 +2,7 @@
 
 Carta web de **Super Pizzas Alex Fast Food**. El cliente arma su pedido desde el celular y lo envía por WhatsApp al restaurante, completo y con el total sumado.
 
-**Sitio:** se agrega aquí cuando el Worker `pizzas-alex` esté conectado en Cloudflare.
+**Sitio:** https://pizzas-alex.platos.workers.dev
 
 ---
 
@@ -40,6 +40,9 @@ pizzas-alex/
 │   ├── logo.webp        ← Logo del restaurante
 │   ├── icono.jpg        ← Ícono de la pestaña del navegador
 │   └── pago-qr.png      ← QR de pago por transferencia (de prueba)
+├── qr/                  ← QR que abre la carta (para imprimir, no se publica)
+│   ├── qr-carta-pizzas-alex.png   ← versión con logo, lista para imprimir
+│   └── qr-carta-simple.png        ← solo el código
 ├── marca/               ← Material de marca (no se publica)
 │   ├── carta-pizzas-alex.png
 │   └── logo-pizzas-alex.png
@@ -147,6 +150,16 @@ Abre la dirección local que aparece en la terminal.
 
 ---
 
+## QR de la carta
+
+Los archivos de `qr/` abren https://pizzas-alex.platos.workers.dev. Sirven para mesas, mostrador, cajas de domicilio o redes sociales.
+
+- El QR **no cambia** aunque se actualicen precios o platos, porque apunta a la dirección y no al contenido.
+- Solo habría que hacer uno nuevo si cambia la dirección (por ejemplo, con un dominio propio).
+- Para imprimir: mínimo 4 × 4 cm para el código; la versión con logo queda bien en media carta.
+
+---
+
 ## WhatsApp automatizado (sin costo)
 
 La línea del restaurante ya es **WhatsApp Business**. Desde la app, en *Herramientas para la empresa*:
@@ -170,6 +183,8 @@ La línea del restaurante ya es **WhatsApp Business**. Desde la app, en *Herrami
 - [ ] Fotos de los platos
 - [ ] Imagen para compartir el enlace (og.jpg)
 - [ ] Revisar textos y precios con el dueño
+- [x] Worker `pizzas-alex` en Cloudflare conectado al repositorio
+- [x] QR que abre la carta (`qr/`)
 - [ ] Pruebas en Android, iPhone y navegador de Instagram
 
 ---
