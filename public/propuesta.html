@@ -50,6 +50,30 @@ h2 em{font-style:normal;color:var(--y)}
 .pay{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--y2);color:#1f2a00;border-radius:var(--r);padding:16px 18px}
 .pay span{font-size:14px;font-weight:700;line-height:1.3}
 .pay b{font-variant-numeric:lining-nums;font-family:'Playfair Display',serif;font-size:26px;white-space:nowrap}
+/* planes */
+.plans{display:grid;gap:12px}
+.plan{position:relative}
+.plan .badge{position:absolute;top:-11px;right:16px;background:var(--y2);color:#1f2a00;font-size:11px;font-weight:800;border-radius:99px;padding:4px 10px}
+.plan h3{margin:0;font-size:18px}
+.plan .num{font-size:38px;font-weight:900;line-height:1;color:var(--y);margin:10px 0 0;font-variant-numeric:lining-nums}
+.plan .num small{font:600 14px Inter,sans-serif;color:var(--t2)}
+.plan .mes{font:700 17px Inter,sans-serif;color:var(--t);margin:6px 0 0}
+.plan .mes small{font-weight:500;color:var(--t3);font-size:13px}
+.plan .ini{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:14px;color:var(--t2)}
+.plan .ini b{color:var(--t)}
+.plan.main{border:2px solid var(--y2);background:#044a18}
+.cmp{padding:6px 14px}
+.cmp .row{display:grid;grid-template-columns:1fr 56px 56px;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--t2)}
+.cmp #cmp .row:last-child{border-bottom:0}
+.cmp .row.h{font-size:13px;color:var(--y)}
+.cmp .row b,.cmp .row i{text-align:center;font-style:normal}
+.cmp .row i.si{color:var(--wa);font-weight:800}
+.cmp .row i.no{color:var(--t3)}
+.plusx{margin-top:12px;border-color:var(--y2)}
+.plusx .k{font-size:13px;font-weight:700;color:var(--o)}
+.plusx p{margin:10px 0 0;font-size:14.5px;color:var(--t2)}
+.plusx p b{color:var(--t)}
+.pill{display:inline-block;background:#0b141a;color:#e9edef;border-radius:8px;padding:1px 8px;font-size:13px;white-space:nowrap}
 /* se paga sola */
 .roi{display:flex;gap:14px;align-items:center}
 .roi .pz{flex:none;width:64px;height:64px;border-radius:18px;background:#044a18;display:flex;align-items:center;justify-content:center}
@@ -99,31 +123,20 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
     </ul></div>
   </div>
 
-  <h2>La <em>inversión</em></h2>
-  <div class="card price main">
-    <div class="k">Montaje · se paga una sola vez</div>
-    <div class="num" id="pMontaje"></div>
-    <p class="sub">Todo listo para empezar a recibir pedidos.</p>
-    <ul>
-      <li>Carta digital con su logo, colores y todos sus productos</li>
-      <li>Pedidos completos directo a su WhatsApp</li>
-      <li>Logo redibujado en alta calidad, para redes e impresión</li>
-      <li>QR listo para imprimir en mesas, mostrador y cajas de domicilio</li>
-      <li>WhatsApp Business configurado: bienvenida, ausencia y respuestas rápidas</li>
-      <li>Publicada en internet, sin costo de hosting</li>
-    </ul>
+  <h2>Dos <em>planes</em></h2>
+  <div class="plans" id="plans"></div>
+
+  <h2>Qué incluye <em>cada uno</em></h2>
+  <div class="card cmp">
+    <div class="row h"><span></span><b>Básico</b><b>Plus</b></div>
+    <div id="cmp"></div>
   </div>
-  <div class="card price">
-    <div class="k">Mantenimiento mensual</div>
-    <div class="num"><span id="pMes"></span> <small>/ mes</small></div>
-    <p class="sub">Para que la carta esté siempre al día.</p>
-    <ul>
-      <li>Cambios de precios, platos y promociones cuando los necesiten</li>
-      <li>Soporte directo por WhatsApp</li>
-      <li>La página siempre en línea</li>
-    </ul>
+
+  <div class="card plusx">
+    <div class="k">Solo en Plus</div>
+    <p><b>Número de pedido del día.</b> Cada pedido llega como <span class="pill">🧾 Pedido #14</span> y el conteo vuelve a #1 cada medianoche. En cocina y caja se organizan por número: "¿cómo va el #14?".</p>
+    <p><b>Reporte mensual de pedidos.</b> Cuántos pedidos entraron por la carta cada día, el promedio y los días más fuertes de la semana, para saber cuándo reforzar personal o lanzar promociones.</p>
   </div>
-  <div class="pay"><span>Para empezar<br>(montaje + primer mes)</span><b id="pTotal"></b></div>
 
   <h2>Se paga <em>sola</em></h2>
   <div class="card roi">
@@ -153,8 +166,22 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
    PRECIOS DE LA PROPUESTA (cámbialos aquí, sin puntos)
    ====================================================== */
 const P = {
-  montaje: 150000,
-  mensual: 30000,
+  planes: [
+    {id: "basico", nombre: "Básico", montaje: 150000, mensual: 30000},
+    {id: "plus", nombre: "Plus", montaje: 200000, mensual: 40000, recomendado: true}
+  ],
+  // Qué incluye cada plan: [texto, básico, plus]
+  incluye: [
+    ["Carta digital con su logo, colores y productos", 1, 1],
+    ["Pedidos completos directo a su WhatsApp", 1, 1],
+    ["Logo redibujado en alta calidad", 1, 1],
+    ["QR listo para imprimir", 1, 1],
+    ["WhatsApp Business configurado (bienvenida, ausencia y respuestas rápidas)", 1, 1],
+    ["Cambios de precios, platos y promociones", 1, 1],
+    ["Soporte por WhatsApp y página siempre en línea", 1, 1],
+    ["Número de pedido del día (#1, #2…)", 0, 1],
+    ["Reporte mensual de pedidos", 0, 1]
+  ],
   // Producto de referencia para "Se paga sola"
   ref: {nombre: "una pizza mediana", precio: 28000},
   extras: [
@@ -168,11 +195,15 @@ const P = {
 
 const fmt = n => "$" + n.toLocaleString("es-CO");
 const $ = s => document.querySelector(s);
-$("#pMontaje").textContent = fmt(P.montaje);
-$("#pMes").textContent = fmt(P.mensual);
-$("#pTotal").textContent = fmt(P.montaje + P.mensual);
-const diario = Math.round(P.mensual / 30 / 100) * 100;
-$("#roiTxt").innerHTML = `La mensualidad cuesta <b>${fmt(P.mensual)}</b>, casi lo mismo que <b>${P.ref.nombre} (${fmt(P.ref.precio)})</b>. Son unos <b>${fmt(diario)} al día</b>: con un solo pedido extra al mes ya se pagó.`;
+$("#plans").innerHTML = P.planes.map(p => `<div class="card plan${p.recomendado?" main":""}">${p.recomendado?'<span class="badge">Recomendado</span>':""}
+  <h3>Plan ${p.nombre}</h3>
+  <div class="num">${fmt(p.montaje)} <small>montaje</small></div>
+  <div class="mes">+ ${fmt(p.mensual)} <small>al mes</small></div>
+  <div class="ini"><span>Para empezar (montaje + 1er mes)</span><b>${fmt(p.montaje + p.mensual)}</b></div></div>`).join("");
+$("#cmp").innerHTML = P.incluye.map(([t,a,b]) => `<div class="row"><span>${t}</span>${[a,b].map(v => v?'<i class="si" aria-label="Incluido">✓</i>':'<i class="no" aria-label="No incluido">–</i>').join("")}</div>`).join("");
+const base = P.planes[0], plus = P.planes[1];
+const diario = Math.round(base.mensual / 30 / 100) * 100;
+$("#roiTxt").innerHTML = `La mensualidad del Básico cuesta <b>${fmt(base.mensual)}</b>, casi lo mismo que <b>${P.ref.nombre} (${fmt(P.ref.precio)})</b>: unos <b>${fmt(diario)} al día</b>. El Plus son solo <b>${fmt(plus.mensual - base.mensual)} más al mes</b>. Con un pedido extra al mes ya se pagó.`;
 $("#extras").innerHTML = P.extras.map(e => `<div><span>${e.n}<small>${e.d}</small></span><b>${e.p}</b></div>`).join("");
 $("#go").href = "https://wa.me/" + P.whatsapp + "?text=" + encodeURIComponent("Hola Jorge, vi la propuesta y quiero empezar con la carta digital de Pizzas Alex 🍕");
 }

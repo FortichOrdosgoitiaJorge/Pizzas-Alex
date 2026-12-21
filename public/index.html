@@ -433,6 +433,7 @@ function renderMenu(filter=""){
 }
 function refresh(bump){
   const {c,t} = totals();
+  if(!c){ pedidoId = null; numPedido = null; }
   $("#bar").classList.toggle("show", c>0);
   $("#cnt").textContent = c; $("#barTotal").textContent = fmt(t); $("#total").textContent = fmt(t); $("#ppTotal").textContent = fmt(t);
   if(bump){ const b=$("#openCart"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
@@ -512,9 +513,34 @@ $("#copyKey").onclick = async ()=>{ try{ await navigator.clipboard.writeText($("
 const segVal = id => $("#"+id+" button.on").dataset.v;
 ["nombre","dir","ref","hora"].forEach(id=>$("#"+id).addEventListener("input",preview));
 
+/* ---------- número de pedido del día (plan Plus) ---------- */
+const PLAN_PLUS = (window.CONFIG.plan||"").toLowerCase()==="plus";
+let pedidoId = null, numPedido = null;
+function idPedido(){
+  if(!pedidoId) pedidoId = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2,12));
+  return pedidoId;
+}
+/* Respaldo si el contador no responde: hora + letra, ej. "19:42-B" */
+function codigoHora(){
+  const d=new Date(), L="ABCDEFGHJKLMNPRSTUVWXYZ";
+  return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+"-"+L[Math.floor(Math.random()*L.length)];
+}
+async function pedirNumero(){
+  try{
+    const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),3000);
+    const r=await fetch("/api/pedido",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:idPedido()}),signal:ctl.signal});
+    clearTimeout(to);
+    const j=await r.json();
+    if(r.ok && j.numero) return String(j.numero);
+  }catch(e){}
+  return numPedido && numPedido.includes(":") ? numPedido : codigoHora();
+}
+
 function buildMsg(){
   const {t} = totals();
-  let m = "¡Hola Pizzas Alex! 🍕 Quiero hacer este pedido:\n\n";
+  let m = "¡Hola Pizzas Alex! 🍕 Quiero hacer este pedido:\n";
+  if(PLAN_PLUS) m += `🧾 *Pedido #${numPedido || "(se asigna al enviar)"}*\n`;
+  m += "\n";
   cart.forEach(l=>{ const it=ALL[l.uid]; m += `• ${l.q} × ${it.fn}${l.opt?" — "+l.opt:""}  ${fmt(l.p*l.q)}\n${l.note?"   Nota: "+l.note+"\n":""}`; });
   m += `\n*TOTAL: ${fmt(t)}*\n\n`;
   m += `👤 ${$("#nombre").value.trim() || "(nombre)"}\n`;
@@ -527,13 +553,25 @@ function buildMsg(){
 }
 function preview(){ $("#preview").textContent = buildMsg(); }
 
-$("#send").onclick = ()=>{
+$("#send").onclick = async ()=>{
   const err=$("#err");
   if(!cart.length){ err.textContent="Agrega al menos un producto."; return; }
   if(!$("#nombre").value.trim()){ err.textContent="Escribe tu nombre para el pedido."; $("#nombre").focus(); return; }
   if(segVal("entrega")==="Domicilio" && !$("#dir").value.trim()){ err.textContent="Escribe la dirección del domicilio."; $("#dir").focus(); return; }
   err.textContent="";
-  window.open("https://wa.me/"+(WHATSAPP||"")+"?text="+encodeURIComponent(buildMsg()), "_blank");
+  const btn=$("#send"); if(btn.dataset.busy) return;
+  let w=null;
+  if(PLAN_PLUS){
+    // Se abre la pestaña de una vez (dentro del toque) para que el navegador no la bloquee
+    w = window.open("", "_blank");
+    btn.dataset.busy="1"; btn.style.opacity=".7";
+    numPedido = await pedirNumero();
+    delete btn.dataset.busy; btn.style.opacity="";
+    preview();
+  }
+  const url = "https://wa.me/"+(WHATSAPP||"")+"?text="+encodeURIComponent(buildMsg());
+  if(w && !w.closed){ w.location.href = url; }
+  else if(!window.open(url, "_blank")){ location.href = url; }
 };
 
 

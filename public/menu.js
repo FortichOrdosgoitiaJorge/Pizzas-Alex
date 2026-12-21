@@ -15,7 +15,10 @@ window.CONFIG = {
   // Llave o número de cuenta para transferencias (se muestra junto al QR de pago)
   llavePago: "LLAVE O NÚMERO DE LA CUENTA",
   // true = muestra la etiqueta "Versión demo" arriba. Ponlo en false al entregar.
-  demo: true
+  demo: true,
+  // "plus"   = cada pedido lleva número del día (#1, #2…, se reinicia a medianoche)
+  // "basico" = sin número de pedido
+  plan: "plus"
 };
 
 /* Tamaños de pizza: v son las opciones y pr sus precios, en el mismo orden */

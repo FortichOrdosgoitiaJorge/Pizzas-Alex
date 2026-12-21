@@ -38,6 +38,7 @@ pizzas-alex/
 │   ├── index.html       ← Diseño y funcionamiento (casi nunca se toca)
 │   ├── menu.js          ← CARTA Y CONFIGURACIÓN (lo que se edita)
 │   ├── propuesta.html   ← Pantalla de costos para el dueño (/propuesta)
+│   ├── reporte.html     ← Reporte de pedidos por día (/reporte, con clave)
 │   ├── logo.svg         ← Logo del restaurante (vector, se ve nítido en cualquier tamaño)
 │   ├── icono.svg        ← Ícono de la pestaña del navegador (la tajada)
 │   ├── icono-180.png    ← Ícono al guardar la página en el celular
@@ -51,6 +52,8 @@ pizzas-alex/
 │   ├── logo-pizzas-alex-HD.png    ← logo en PNG grande, para imprimir o redes
 │   ├── icono-pizzas-alex.svg      ← solo la tajada
 │   └── fuente/                    ← script y fuente para regenerar el logo
+├── src/
+│   └── worker.js        ← Contador de pedidos del día y API del reporte
 ├── wrangler.jsonc       ← Configuración de Cloudflare
 └── README.md
 ```
@@ -155,12 +158,39 @@ Abre la dirección local que aparece en la terminal.
 
 ---
 
+## Número de pedido del día (plan Plus)
+
+Con `plan: "plus"` en `menu.js`, cada pedido llega a WhatsApp con un número: **🧾 Pedido #14**.
+
+- El conteo vuelve a **#1 cada medianoche** (hora de Colombia), así que nunca crece demasiado.
+- Si el cliente toca "Enviar" dos veces con el mismo carrito, conserva el mismo número.
+- Si un cliente abre WhatsApp pero no envía el mensaje, ese número se pierde. Es normal que a veces se salten números.
+- **Respaldo:** si el contador no responde en 3 segundos, el pedido sale igual con un código de hora, por ejemplo `#19:42-B`. El cliente nunca se queda sin poder pedir.
+- Para el plan Básico, cambia a `plan: "basico"` y el número desaparece del mensaje.
+
+El contador vive en `src/worker.js` (Cloudflare Durable Object, plan gratis).
+
+### Reporte de pedidos
+
+https://pizzas-alex.platos.workers.dev/reporte muestra los pedidos por día, el promedio, el mejor día y los días más fuertes de la semana. Tiene un botón para copiar el resumen y mandarlo por WhatsApp.
+
+Está protegido con una clave que se configura **una sola vez** en Cloudflare:
+
+1. Workers & Pages → `pizzas-alex` → **Settings** → **Variables and secrets** → **Add**.
+2. Tipo **Secret**, nombre `REPORTE_CLAVE`, y como valor la clave que quieras.
+3. Guarda con **Deploy**.
+
+La clave no va en el código ni en GitHub. Para probar en el PC, crea un archivo `.dev.vars` con `REPORTE_CLAVE=algo` (ya está excluido de Git).
+
+---
+
 ## Propuesta de costos
 
 Pantalla para mostrarle al dueño la inversión: https://pizzas-alex.platos.workers.dev/propuesta
 
 - No aparece en la carta; solo la ve quien tenga el enlace.
-- Los precios, los extras y el WhatsApp del botón "Quiero empezar" se cambian al inicio del `<script>` de `public/propuesta.html` (objeto `P`).
+- Dos planes: **Básico** ($150.000 + $30.000/mes) y **Plus** ($200.000 + $40.000/mes, con número de pedido y reporte).
+- Los precios, lo que incluye cada plan, los extras y el WhatsApp del botón "Quiero empezar" se cambian al inicio del `<script>` de `public/propuesta.html` (objeto `P`).
 - Al cerrar el trato se puede borrar el archivo.
 
 ---
@@ -200,6 +230,8 @@ La línea del restaurante ya es **WhatsApp Business**. Desde la app, en *Herrami
 - [ ] Revisar textos y precios con el dueño
 - [x] Worker `pizzas-alex` en Cloudflare conectado al repositorio
 - [x] QR que abre la carta (`qr/`)
+- [x] Número de pedido del día y reporte (plan Plus)
+- [ ] Configurar el secreto `REPORTE_CLAVE` en Cloudflare
 - [ ] Pruebas en Android, iPhone y navegador de Instagram
 
 ---
