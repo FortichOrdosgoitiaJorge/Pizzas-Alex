@@ -308,6 +308,8 @@ footer b{color:var(--t2)}
     <div id="dirBox">
       <label class="lab" for="dir">Dirección</label>
       <input class="f" id="dir" autocomplete="street-address" placeholder="Barrio, calle, # casa / apto">
+      <label class="lab" for="ref">Punto de referencia <span style="font-weight:500;color:var(--t3)">(opcional)</span></label>
+      <input class="f" id="ref" maxlength="120" placeholder="Ej: casa azul de rejas blancas, frente a la tienda…">
     </div>
 
     <div id="pickBox" style="display:none">
@@ -508,7 +510,7 @@ seg("entrega", payUI);
 seg("pago", payUI);
 $("#copyKey").onclick = async ()=>{ try{ await navigator.clipboard.writeText($("#payKey").textContent); toast("Llave copiada"); }catch(e){ toast("No se pudo copiar"); } };
 const segVal = id => $("#"+id+" button.on").dataset.v;
-["nombre","dir","hora"].forEach(id=>$("#"+id).addEventListener("input",preview));
+["nombre","dir","ref","hora"].forEach(id=>$("#"+id).addEventListener("input",preview));
 
 function buildMsg(){
   const {t} = totals();
@@ -517,7 +519,7 @@ function buildMsg(){
   m += `\n*TOTAL: ${fmt(t)}*\n\n`;
   m += `👤 ${$("#nombre").value.trim() || "(nombre)"}\n`;
   const ent = segVal("entrega");
-  if(ent==="Domicilio"){ m += `🛵 Domicilio: ${$("#dir").value.trim() || "(dirección)"}\n`; m += segVal("pago")==="Efectivo" ? `💵 Pago en efectivo al recibir` : `💳 Pago ANTICIPADO por transferencia — envío el comprobante aquí 👇`; }
+  if(ent==="Domicilio"){ m += `🛵 Domicilio: ${$("#dir").value.trim() || "(dirección)"}\n`; const rf=$("#ref").value.trim(); if(rf) m += `📍 Referencia: ${rf}\n`; m += segVal("pago")==="Efectivo" ? `💵 Pago en efectivo al recibir` : `💳 Pago ANTICIPADO por transferencia — envío el comprobante aquí 👇`; }
   else { const h=$("#hora").value.trim(), pg=segVal("pago");
     m += `🏃 Recojo en el local${h?" a las "+h:""}\n`;
     m += pg==="Efectivo" ? `💵 Pago en efectivo al recoger — les escribo cuando vaya en camino` : `💳 Pago ANTICIPADO por transferencia — envío el comprobante aquí 👇`; }
