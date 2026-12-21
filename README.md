@@ -180,6 +180,8 @@ Está protegido con una clave que se configura **una sola vez** en Cloudflare:
 2. Tipo **Secret**, nombre `REPORTE_CLAVE`, y como valor la clave que quieras.
 3. Guarda con **Deploy**.
 
+En la misma página está **Reiniciar conteo de hoy** (doble toque para confirmar): el siguiente pedido sale #1. Es para después de hacer pruebas o al abrir el turno; los días anteriores no se tocan. No hace falta usarlo a diario: el conteo vuelve a #1 solo a medianoche.
+
 La clave no va en el código ni en GitHub. Para probar en el PC, crea un archivo `.dev.vars` con `REPORTE_CLAVE=algo` (ya está excluido de Git).
 
 ---

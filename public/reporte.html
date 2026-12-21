@@ -40,6 +40,11 @@ h2{font-size:15px;margin:22px 0 10px}
 .bar b{text-align:right;color:var(--t)}
 .note{font-size:12px;color:var(--t3);margin-top:20px;line-height:1.6}
 .copy{width:100%;margin-top:14px;background:transparent;border:1px solid var(--y2);color:var(--y)}
+.reset{margin-top:22px;border:1px dashed #8a3a2a;border-radius:16px;padding:14px}
+.reset b{font-size:14px;color:#ffb3a3}
+.reset p{font-size:13px;color:var(--t3);margin:6px 0 10px}
+.reset button{width:100%;background:transparent;border:1px solid #8a3a2a;color:#ffb3a3}
+.reset button.arm{background:#7a2617;border-color:#ffb3a3;color:#fff}
 </style>
 </head>
 <body>
@@ -67,6 +72,11 @@ h2{font-size:15px;margin:22px 0 10px}
     <h2>Día por día</h2>
     <div class="bars" id="dias"></div>
     <button class="copy" type="button" id="copiar">Copiar resumen para WhatsApp</button>
+    <div class="reset">
+      <b>Reiniciar conteo de hoy</b>
+      <p>El siguiente pedido saldrá como #1. Úsalo solo después de hacer pruebas o al abrir el turno. Los días anteriores no se tocan.</p>
+      <button type="button" id="reiniciar">Reiniciar conteo de hoy</button>
+    </div>
     <p class="note">Cuenta los pedidos que se enviaron a WhatsApp desde la carta. Si un cliente abrió WhatsApp y no envió el mensaje, ese número igual se cuenta, por eso puede haber pequeñas diferencias.</p>
   </section>
 </main>
@@ -94,6 +104,26 @@ $("#f").addEventListener("submit", async e => {
   } catch (err) { $("#err").textContent = err.message === "Failed to fetch" ? "Sin conexión con el servidor." : err.message; }
 });
 $("#mes").addEventListener("change", pintar);
+
+/* Reiniciar el conteo de hoy: doble toque para confirmar */
+let armT;
+$("#reiniciar").addEventListener("click", async () => {
+  const b = $("#reiniciar");
+  if (!b.classList.contains("arm")) {
+    b.classList.add("arm"); b.textContent = "¿Seguro? Toca otra vez para reiniciar";
+    clearTimeout(armT); armT = setTimeout(() => { b.classList.remove("arm"); b.textContent = "Reiniciar conteo de hoy"; }, 4000);
+    return;
+  }
+  clearTimeout(armT); b.classList.remove("arm"); b.textContent = "Reiniciando…";
+  try {
+    const r = await fetch("/api/reiniciar", {method: "POST", headers: {"x-clave": $("#clave").value}});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "No se pudo reiniciar.");
+    b.textContent = "Listo: el próximo pedido será el #1";
+    $("#f").requestSubmit();
+  } catch (err) { b.textContent = "Reiniciar conteo de hoy"; $("#err").textContent = err.message; }
+  setTimeout(() => { b.textContent = "Reiniciar conteo de hoy"; }, 3000);
+});
 
 function pintar(){
   const mes = $("#mes").value, [y, m] = mes.split("-").map(Number);
