@@ -6,7 +6,12 @@
 <meta name="theme-color" content="#013a10">
 <meta name="robots" content="noindex">
 <title>Pedidos · Pizzas Alex</title>
+<link rel="manifest" href="/cocina.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cocina">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800;900&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
@@ -136,8 +141,16 @@ $("#f").addEventListener("submit", async e => {
     try { localStorage.setItem("reporteClave", clave); } catch(e){}
     $("#login").hidden = true; $("#app").hidden = false; $("#err").textContent = "";
     clearInterval(timer); timer = setInterval(cargar, 6000);
+    despierta();
   }
 });
+
+/* Mantener la pantalla encendida mientras la cocina está abierta (celular o tablet) */
+let wl = null;
+async function despierta(){
+  try { if ("wakeLock" in navigator && !wl) { wl = await navigator.wakeLock.request("screen"); wl.addEventListener("release", () => { wl = null; }); } } catch(e){}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !$("#app").hidden) { despierta(); cargar(); } });
 
 /* ---------- datos ---------- */
 async function cargar(primera){

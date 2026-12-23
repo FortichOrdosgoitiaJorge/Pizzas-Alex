@@ -252,13 +252,23 @@ Pantalla para mostrarle al dueño la inversión: https://pizzas-alex.platos.work
 
 ---
 
-## QR de la carta
+## QR
 
-Los archivos de `qr/` abren https://pizzas-alex.platos.workers.dev. Sirven para mesas, mostrador, cajas de domicilio o redes sociales.
+Todos en la carpeta `qr/`. Apuntan a direcciones fijas: **no hay que reimprimirlos** cuando cambien precios o platos.
 
-- El QR **no cambia** aunque se actualicen precios o platos, porque apunta a la dirección y no al contenido.
-- Solo habría que hacer uno nuevo si cambia la dirección (por ejemplo, con un dominio propio).
-- Para imprimir: mínimo 4 × 4 cm para el código; la versión con logo queda bien en media carta.
+| Archivo | Para quién | Abre |
+|---|---|---|
+| `qr-1-carta-clientes.png` | Clientes (mesas, mostrador, cajas de domicilio, redes) | la carta |
+| `qr-2-meseras.png` | Cada mesera, una sola vez | `/mesera` |
+| `qr-3-cocina.png` | El celular del mostrador con la impresora | `/cocina` |
+| `qr-4-reporte-dueno.png` | Solo el dueño | `/reporte` |
+| `QR-Pizzas-Alex-para-imprimir.pdf` | Hoja con los 4 para imprimir y recortar | |
+| `qr-carta-pizzas-alex.png` | Afiche grande de la carta para clientes | la carta |
+| `qr-propuesta.png` | Para mostrarle la propuesta al dueño | `/propuesta` |
+
+**Escanear una sola vez:** `/mesera` y `/cocina` se pueden instalar como app. Al abrirlas, Chrome ofrece **Instalar app** (o en el menú ⋮ → **Agregar a pantalla de inicio**; en iPhone, Compartir → **Agregar a inicio**). Queda un ícono "Meseras" o "Cocina", y como la página recuerda el nombre y la clave, desde ahí entran directo. La cocina además mantiene la pantalla encendida mientras está abierta.
+
+Para regenerar los QR: `marca/fuente/generar-qr.py`.
 
 ---
 
