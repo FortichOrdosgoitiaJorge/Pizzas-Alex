@@ -214,7 +214,8 @@ Se agregan en **pizzas-alex → Settings → Variables and secrets → Add → S
 
 https://pizzas-alex.platos.workers.dev/cocina queda abierta en el computador del restaurante.
 
-- Cada pedido que el cliente envía desde la carta aparece solo, **con sonido**, con su número (el mismo del WhatsApp), productos, notas, total, cliente, entrega y forma de pago.
+- Cada pedido que el cliente envía desde la carta aparece solo, con un **timbre fuerte** (y vibración en Android) que **se repite cada 20 segundos** hasta que alguien toque la pantalla. El botón **Probar sonido** sirve para revisar el volumen al empezar el turno. En el celular, el volumen que cuenta es el de **multimedia** y, en iPhone, el interruptor de silencio debe estar apagado.
+- Los pedidos llegan con su número (el mismo del WhatsApp), productos, notas, total, cliente, entrega y forma de pago.
 - **🖨 Imprimir** saca la tirilla de 58 mm y pasa el pedido a "Impresos". Se puede reimprimir.
 - Si el cliente cambia el pedido después de imprimirlo, vuelve a "Por imprimir" marcado como **"Cambió después de imprimir"**, y la tirilla sale con **PEDIDO MODIFICADO**.
 - Se entra con la clave del dueño o con la del equipo.

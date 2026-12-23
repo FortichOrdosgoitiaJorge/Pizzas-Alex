@@ -85,6 +85,7 @@ li .p{white-space:nowrap;color:var(--t2);font-size:14px}
 .acc{display:flex;gap:8px;margin-top:2px}
 .imp{flex:1;height:52px;border-radius:14px;background:var(--y2);color:#1f2a00;font-weight:800;font-size:16px}
 .imp.re{background:transparent;border:1px solid var(--line);color:var(--t2);font-size:14px}
+@media (max-width:700px){header{position:static}.bar{padding:10px 14px;gap:10px}.bar img{height:38px}main{padding:14px}}
 iframe#tk{position:fixed;width:0;height:0;border:0;right:0;bottom:0}
 </style>
 </head>
@@ -113,6 +114,7 @@ iframe#tk{position:fixed;width:0;height:0;border:0;right:0;bottom:0}
     </div>
     <div class="src" id="src"><button class="on" data-s="">Todo</button><button data-s="mesa">🍽 Mesas</button><button data-s="domicilio">🛵 Carta</button></div>
     <button class="tool" id="sonido" type="button">🔔 Sonido: sí</button>
+    <button class="tool" id="probar" type="button">🔊 Probar sonido</button>
     <span class="estado" id="estado"><i></i><span>Conectando…</span></span>
   </div></header>
   <main><div class="grid" id="grid"></div></main>
@@ -226,24 +228,44 @@ $("#src").addEventListener("click", e => {
 $("#sonido").addEventListener("click", () => {
   sonido = !sonido; $("#sonido").textContent = sonido ? "🔔 Sonido: sí" : "🔕 Sonido: no";
   try { localStorage.setItem("cocinaSonido", sonido ? "si" : "no"); } catch(e){}
-  if (sonido) campana();
+  if (sonido) timbre();
 });
 
-/* ---------- sonido de pedido nuevo ---------- */
-function campana(){
+/* ---------- sonido de pedido nuevo ----------
+   Timbre fuerte (onda cuadrada, volumen alto), vibración en Android y
+   repetición cada 20 s hasta que alguien toque la pantalla. */
+let alerta = null;
+function timbre(){
   if (!sonido || !ctx) return;
   try {
     ctx.resume();
-    [0, .18, .36].forEach((t, i) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = [880, 1175, 1568][i]; o.type = "sine";
-      g.gain.setValueAtTime(.0001, ctx.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(.35, ctx.currentTime + t + .02);
-      g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + t + .3);
-      o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .32);
-    });
+    const t0 = ctx.currentTime;
+    // 3 ráfagas de 3 tonos agudos: se oye por encima del ruido de cocina
+    for (let r = 0; r < 3; r++) {
+      [1046, 1318, 1568].forEach((fq, i) => {
+        const t = t0 + r * 0.75 + i * 0.16;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "square"; o.frequency.value = fq;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.9, t + 0.01);
+        g.gain.setValueAtTime(0.9, t + 0.11);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+        o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.16);
+      });
+    }
   } catch(e){}
+  try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 400]); } catch(e){}
 }
+function campana(){
+  timbre();
+  clearInterval(alerta);
+  alerta = setInterval(() => {
+    if (pedidos.some(p => p.estado !== "impreso" || p.cambiado)) timbre(); else clearInterval(alerta);
+  }, 20000);
+}
+// Cualquier toque en la pantalla confirma que alguien la vio y detiene la repetición
+document.addEventListener("pointerdown", () => { clearInterval(alerta); try { ctx && ctx.resume(); } catch(e){} }, true);
+$("#probar").addEventListener("click", () => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} const s0 = sonido; sonido = true; timbre(); sonido = s0; });
 
 /* ---------- tirilla 58 mm ---------- */
 function tirilla(p){
