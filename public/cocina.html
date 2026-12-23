@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#013a10">
+<meta name="robots" content="noindex">
+<title>Pedidos · Pizzas Alex</title>
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800;900&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#013a10;--s1:#03481a;--s2:#055420;--line:#13702f;--y:#FFD21F;--y2:#F5C211;--t:#fff;--t2:#e4efdc;--t3:#a9c9a6;--new:#25D366;--warn:#ffb3a3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(900px 500px at 90% -10%,rgba(40,170,60,.28),transparent 70%),var(--bg);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* acceso */
+#login{max-width:380px;margin:12vh auto 0;padding:0 16px;text-align:center}
+#login img{width:220px}
+#login h1{font-family:'Playfair Display',serif;font-size:30px;margin:6px 0 4px}
+#login p{color:var(--t3);margin:0 0 18px}
+#login form{display:flex;gap:8px}
+#login input{flex:1;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--s1);color:var(--t);padding:0 14px;font:inherit;font-size:16px}
+#login button{height:52px;border-radius:14px;background:var(--y2);color:#1f2a00;font-weight:800;padding:0 20px}
+.err{color:var(--warn);font-weight:600;font-size:14px;min-height:20px;margin-top:10px}
+
+/* pantalla */
+#app[hidden],#login[hidden]{display:none}
+header{position:sticky;top:0;z-index:5;background:rgba(1,58,16,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1400px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bar img{height:46px}
+.bar h1{font-family:'Playfair Display',serif;font-size:24px;margin:0;line-height:1.1}
+.bar h1 small{display:block;font:500 13px Inter,sans-serif;color:var(--t3)}
+.grow{flex:1}
+.tabs{display:flex;gap:6px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{height:40px;padding:0 14px;border-radius:10px;background:transparent;color:var(--t2);font-weight:700;font-size:14px}
+.tabs button.on{background:var(--y2);color:#1f2a00}
+.tabs b{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:99px;background:rgba(0,0,0,.25);font-size:12px}
+.tool{height:44px;padding:0 14px;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--t2);font-weight:700;font-size:14px}
+.estado{font-size:13px;color:var(--t3);display:flex;align-items:center;gap:7px}
+.estado i{width:9px;height:9px;border-radius:50%;background:var(--new)}
+.estado.off i{background:var(--warn)}
+
+main{max-width:1400px;margin:0 auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
+.vacio{text-align:center;color:var(--t3);padding:60px 20px;font-size:17px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.nuevo{border:2px solid var(--new);box-shadow:0 0 0 4px rgba(37,211,102,.12)}
+.card.cambiado{border:2px solid var(--warn)}
+.card.recien{animation:entra 1.2s ease}
+@keyframes entra{0%{transform:scale(.96);background:#0a6a26}100%{transform:none}}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.num{font-family:'Playfair Display',serif;font-weight:900;font-size:36px;line-height:1;color:var(--y);font-variant-numeric:lining-nums}
+.hora{color:var(--t3);font-size:14px;text-align:right}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px}
+.tag.n{background:var(--new);color:#063b1d}.tag.i{background:var(--s2);color:var(--t2)}.tag.c{background:var(--warn);color:#4a120a}
+ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+li{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+li:last-child{border-bottom:0}
+li .q{font-weight:800;color:var(--y);min-width:28px}
+li .d{flex:1}
+li .d small{display:block;color:var(--t3);font-size:13px}
+li .d em{display:block;font-style:normal;color:var(--warn);font-size:13px}
+li .p{white-space:nowrap;color:var(--t2);font-size:14px}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px}
+.tot b{color:var(--y)}
+.cli{font-size:14px;color:var(--t2);display:grid;gap:3px}
+.cli b{color:var(--t)}
+.acc{display:flex;gap:8px;margin-top:2px}
+.imp{flex:1;height:52px;border-radius:14px;background:var(--y2);color:#1f2a00;font-weight:800;font-size:16px}
+.imp.re{background:transparent;border:1px solid var(--line);color:var(--t2);font-size:14px}
+iframe#tk{position:fixed;width:0;height:0;border:0;right:0;bottom:0}
+</style>
+</head>
+<body>
+<section id="login">
+  <img src="logo.svg" alt="Super Pizzas Alex">
+  <h1>Pedidos de hoy</h1>
+  <p>Pantalla de cocina y caja</p>
+  <form id="f">
+    <label for="clave" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Clave</label>
+    <input id="clave" type="password" placeholder="Clave del restaurante" autocomplete="current-password">
+    <button type="submit">Entrar</button>
+  </form>
+  <div class="err" id="err" role="alert"></div>
+</section>
+
+<section id="app" hidden>
+  <header><div class="bar">
+    <img src="logo.svg" alt="Super Pizzas Alex">
+    <h1>Pedidos de hoy<small id="fecha"></small></h1>
+    <div class="grow"></div>
+    <div class="tabs" role="tablist">
+      <button class="on" data-v="pend">Por imprimir<b id="cPend">0</b></button>
+      <button data-v="imp">Impresos<b id="cImp">0</b></button>
+      <button data-v="todos">Todos<b id="cTodos">0</b></button>
+    </div>
+    <button class="tool" id="sonido" type="button">🔔 Sonido: sí</button>
+    <span class="estado" id="estado"><i></i><span>Conectando…</span></span>
+  </div></header>
+  <main><div class="grid" id="grid"></div></main>
+</section>
+<iframe id="tk" title="Tirilla" aria-hidden="true"></iframe>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const fmt = n => "$" + Number(n || 0).toLocaleString("es-CO");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hora = t => new Date(t).toLocaleTimeString("es-CO", {hour: "numeric", minute: "2-digit"});
+let clave = "", pedidos = [], vistos = null, filtro = "pend", sonido = true, timer = null, ctx = null;
+
+try { $("#clave").value = localStorage.getItem("reporteClave") || ""; sonido = localStorage.getItem("cocinaSonido") !== "no"; } catch(e){}
+$("#sonido").textContent = sonido ? "🔔 Sonido: sí" : "🔕 Sonido: no";
+
+/* ---------- acceso ---------- */
+$("#f").addEventListener("submit", async e => {
+  e.preventDefault();
+  clave = $("#clave").value;
+  $("#err").textContent = "Entrando…";
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+  const ok = await cargar(true);
+  if (ok) {
+    try { localStorage.setItem("reporteClave", clave); } catch(e){}
+    $("#login").hidden = true; $("#app").hidden = false; $("#err").textContent = "";
+    clearInterval(timer); timer = setInterval(cargar, 6000);
+  }
+});
+
+/* ---------- datos ---------- */
+async function cargar(primera){
+  try {
+    const r = await fetch("/api/cocina", {headers: {"x-clave": clave}, cache: "no-store"});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "No se pudo cargar.");
+    const nuevos = vistos ? j.pedidos.filter(p => !vistos.has(p.numero)) : [];
+    vistos = new Set(j.pedidos.map(p => p.numero));
+    pedidos = j.pedidos;
+    $("#fecha").textContent = new Date(j.fecha + "T12:00").toLocaleDateString("es-CO", {weekday: "long", day: "numeric", month: "long"});
+    pintar(nuevos.map(p => p.numero));
+    if (nuevos.length) campana();
+    estado(true);
+    return true;
+  } catch (err) {
+    if (primera) { $("#err").textContent = err.message === "Failed to fetch" ? "Sin conexión a internet." : err.message; return false; }
+    estado(false, err.message);
+  }
+}
+function estado(ok, msg){
+  $("#estado").classList.toggle("off", !ok);
+  $("#estado span").textContent = ok ? "En línea · " + hora(Date.now()) : "Sin conexión · reintentando";
+  if (!ok && /clave/i.test(msg || "")) { clearInterval(timer); $("#app").hidden = true; $("#login").hidden = false; $("#err").textContent = msg; }
+}
+
+/* ---------- pantalla ---------- */
+const porImprimir = p => p.estado !== "impreso" || p.cambiado;
+function pintar(recien = []){
+  const pend = pedidos.filter(porImprimir);
+  $("#cPend").textContent = pend.length;
+  $("#cImp").textContent = pedidos.filter(p => p.estado === "impreso" && !p.cambiado).length;
+  $("#cTodos").textContent = pedidos.length;
+  document.title = (pend.length ? `(${pend.length}) ` : "") + "Pedidos · Pizzas Alex";
+  const lista = filtro === "pend" ? pend.slice().reverse() : filtro === "imp" ? pedidos.filter(p => !porImprimir(p)) : pedidos;
+  if (!lista.length) {
+    $("#grid").innerHTML = `<p class="vacio">${filtro === "pend" ? "No hay pedidos por imprimir. Los nuevos aparecen aquí solos, con sonido." : "Todavía no hay pedidos aquí."}</p>`;
+    return;
+  }
+  $("#grid").innerHTML = lista.map(p => {
+    const o = p.pedido || {}, cls = p.cambiado ? "cambiado" : p.estado === "impreso" ? "" : "nuevo";
+    const tag = p.cambiado ? '<span class="tag c">Cambió después de imprimir</span>' : p.estado === "impreso" ? `<span class="tag i">Impreso ${hora(p.impreso)}</span>` : '<span class="tag n">Nuevo</span>';
+    return `<article class="card ${cls}${recien.includes(p.numero) ? " recien" : ""}">
+      <div class="top"><span class="num">#${p.numero}</span><span class="hora">${hora(p.creado)}<br>${tag}</span></div>
+      <ul>${(o.items || []).map(i => `<li><span class="q">${i.c}×</span><span class="d">${esc(i.n)}${i.o ? `<small>${esc(i.o)}</small>` : ""}${i.nota ? `<em>Nota: ${esc(i.nota)}</em>` : ""}</span><span class="p">${fmt(i.p)}</span></li>`).join("")}</ul>
+      <div class="tot"><span>Total</span><b>${fmt(o.total)}</b></div>
+      <div class="cli">
+        <span><b>${esc(o.nombre || "Sin nombre")}</b> · ${o.entrega === "Domicilio" ? "🛵 Domicilio" : "🏃 Recoge en el local" + (o.hora ? " a las " + esc(o.hora) : "")}</span>
+        ${o.dir ? `<span>${esc(o.dir)}</span>` : ""}${o.ref ? `<span>Ref: ${esc(o.ref)}</span>` : ""}
+        <span>${o.pago === "Transferencia" ? "💳 Transferencia (pago anticipado)" : "💵 Efectivo"}</span>
+      </div>
+      <div class="acc"><button type="button" class="imp${p.estado === "impreso" && !p.cambiado ? " re" : ""}" data-imp="${p.numero}">${p.estado === "impreso" && !p.cambiado ? "Reimprimir" : "🖨 Imprimir"}</button></div>
+    </article>`;
+  }).join("");
+}
+document.querySelector(".tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  filtro = b.dataset.v;
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  pintar();
+});
+$("#sonido").addEventListener("click", () => {
+  sonido = !sonido; $("#sonido").textContent = sonido ? "🔔 Sonido: sí" : "🔕 Sonido: no";
+  try { localStorage.setItem("cocinaSonido", sonido ? "si" : "no"); } catch(e){}
+  if (sonido) campana();
+});
+
+/* ---------- sonido de pedido nuevo ---------- */
+function campana(){
+  if (!sonido || !ctx) return;
+  try {
+    ctx.resume();
+    [0, .18, .36].forEach((t, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = [880, 1175, 1568][i]; o.type = "sine";
+      g.gain.setValueAtTime(.0001, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(.35, ctx.currentTime + t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + t + .3);
+      o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .32);
+    });
+  } catch(e){}
+}
+
+/* ---------- tirilla 58 mm ---------- */
+function tirilla(p){
+  const o = p.pedido || {};
+  const fila = (a, b) => `<div class="r"><span>${a}</span><span>${b}</span></div>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Pedido #${p.numero}</title><style>
+    @page{size:58mm auto;margin:0}
+    *{box-sizing:border-box}
+    body{margin:0;width:58mm;padding:3mm 4mm 6mm;font:12px/1.35 "Courier New",monospace;color:#000;font-weight:600}
+    .c{text-align:center}.big{font-size:22px;font-weight:900;margin:2px 0}.n{font-size:15px;font-weight:900}
+    hr{border:0;border-top:1px dashed #000;margin:5px 0}
+    .r{display:flex;justify-content:space-between;gap:6px}.r>span:first-child{flex:1;min-width:0}.r>span:last-child{white-space:nowrap;flex:none}
+    .it{margin:4px 0}.nm{font-weight:900}.op{padding-left:12px;display:block}.nota{padding-left:12px;font-style:italic}
+    .tot{font-size:15px;font-weight:900}
+  </style></head><body>
+    <div class="c n">SUPER PIZZAS ALEX</div>
+    <div class="c big">PEDIDO #${p.numero}</div>
+    <div class="c">${new Date(p.creado).toLocaleDateString("es-CO")} · ${hora(p.creado)}</div>
+    ${p.cambiado ? '<div class="c n">** PEDIDO MODIFICADO **</div>' : ""}
+    <hr>
+    ${(o.items || []).map(i => `<div class="it"><div class="nm">${i.c} x ${esc(i.n)}</div>${fila(`<span class="op">${esc(i.o)}</span>`, fmt(i.p))}${i.nota ? `<div class="nota">Nota: ${esc(i.nota)}</div>` : ""}</div>`).join("")}
+    <hr>
+    <div class="tot">${fila("TOTAL", fmt(o.total))}</div>
+    <hr>
+    <div class="n">${esc(o.nombre || "Sin nombre")}</div>
+    <div>${o.entrega === "Domicilio" ? "DOMICILIO" : "RECOGE EN EL LOCAL" + (o.hora ? " - " + esc(o.hora) : "")}</div>
+    ${o.dir ? `<div>${esc(o.dir)}</div>` : ""}${o.ref ? `<div>Ref: ${esc(o.ref)}</div>` : ""}
+    <div>Pago: ${o.pago === "Transferencia" ? "TRANSFERENCIA (anticipado)" : "EFECTIVO"}</div>
+    <hr><div class="c">Pedido hecho en la carta digital</div>
+  </body></html>`;
+}
+$("#grid").addEventListener("click", async e => {
+  const b = e.target.closest("[data-imp]"); if (!b) return;
+  const p = pedidos.find(x => x.numero === +b.dataset.imp); if (!p) return;
+  const f = $("#tk");
+  f.srcdoc = tirilla(p);
+  await new Promise(r => { f.onload = r; });
+  f.contentWindow.focus(); f.contentWindow.print();
+  try {
+    await fetch("/api/cocina/marcar", {method: "POST", headers: {"x-clave": clave, "content-type": "application/json"}, body: JSON.stringify({numero: p.numero, estado: "impreso"})});
+  } catch(e){}
+  p.estado = "impreso"; p.impreso = Date.now(); p.cambiado = false; pintar();
+});
+}
+</script>
+</body>
+</html>

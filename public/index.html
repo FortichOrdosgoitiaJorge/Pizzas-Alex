@@ -525,10 +525,24 @@ function codigoHora(){
   const d=new Date(), L="ABCDEFGHJKLMNPRSTUVWXYZ";
   return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+"-"+L[Math.floor(Math.random()*L.length)];
 }
+/* El pedido completo, para la pantalla de cocina (/cocina) */
+function datosPedido(){
+  const ent=segVal("entrega");
+  return {
+    items: cart.map(l=>({c:l.q, n:ALL[l.uid].fn, o:l.opt, nota:l.note, p:l.p*l.q})),
+    total: totals().t,
+    nombre: $("#nombre").value.trim(),
+    entrega: ent,
+    dir: ent==="Domicilio" ? $("#dir").value.trim() : "",
+    ref: ent==="Domicilio" ? $("#ref").value.trim() : "",
+    hora: ent==="Domicilio" ? "" : $("#hora").value.trim(),
+    pago: segVal("pago")
+  };
+}
 async function pedirNumero(){
   try{
     const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),3000);
-    const r=await fetch("/api/pedido",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:idPedido()}),signal:ctl.signal});
+    const r=await fetch("/api/pedido",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:idPedido(), pedido:datosPedido()}),signal:ctl.signal});
     clearTimeout(to);
     const j=await r.json();
     if(r.ok && j.numero) return String(j.numero);

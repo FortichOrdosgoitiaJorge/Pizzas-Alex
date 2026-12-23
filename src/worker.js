@@ -1,14 +1,23 @@
 /* ==========================================================================
    SUPER PIZZAS ALEX · Worker
    - Sirve la carta (carpeta public/) tal cual.
-   - /api/pedido   → asigna el número de pedido del día (#1, #2, …).
-                      Se reinicia cada medianoche, hora de Colombia.
-   - /api/reporte  → pedidos por día (para el reporte mensual). Pide la clave
-                      REPORTE_CLAVE, que se guarda como secreto en Cloudflare.
-   - /api/reiniciar → vuelve a #1 el conteo de HOY (pruebas o inicio de turno).
-                      Pide la misma clave. Los días anteriores no se tocan.
+   - /api/pedido          → asigna el número de pedido del día (#1, #2, …) y
+                            guarda el pedido para la pantalla de cocina.
+                            El conteo vuelve a #1 cada medianoche, hora de Colombia.
+   - /api/cocina          → pedidos de HOY para la pantalla /cocina (con clave).
+   - /api/cocina/marcar   → marca un pedido como impreso (con clave).
+   - /api/reporte         → pedidos por día, para el reporte mensual (con clave).
+   - /api/reiniciar       → vuelve a #1 el conteo de HOY y borra los pedidos de
+                            hoy (pruebas o inicio de turno). Con clave.
+   La clave es el secreto REPORTE_CLAVE, que se guarda en Cloudflare.
+
+   Privacidad: los datos del cliente (nombre, dirección) se guardan solo
+   durante el día. Al llegar el primer pedido del día siguiente se borran.
    ========================================================================== */
 import { DurableObject } from "cloudflare:workers";
+
+/* Nombre del contador. Cambiarlo arranca un contador nuevo desde cero. */
+const CONTADOR = "contador-pizzas-alex";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -16,41 +25,66 @@ const json = (data, status = 200) =>
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });
 
-/* Nombre del contador. Cambiarlo arranca un contador nuevo desde cero
-   (se usó para borrar los pedidos de prueba de la instalación). */
-const CONTADOR = "contador-pizzas-alex";
-
 /* Fecha de hoy en Colombia (UTC-5, sin horario de verano) → "2026-12-21" */
 function hoyColombia(ahora = Date.now()) {
   return new Date(ahora - 5 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
+/* Deja el pedido con solo los campos esperados y tamaños razonables */
+const txt = (v, n) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+const ent = (v, min, max) => Math.min(max, Math.max(min, Math.round(Number(v) || 0)));
+function limpiarPedido(p) {
+  if (!p || typeof p !== "object" || !Array.isArray(p.items) || !p.items.length) return null;
+  return {
+    items: p.items.slice(0, 40).map((i) => ({
+      c: ent(i.c, 1, 99), n: txt(i.n, 70), o: txt(i.o, 70), nota: txt(i.nota, 140), p: ent(i.p, 0, 10000000),
+    })),
+    total: ent(p.total, 0, 100000000),
+    nombre: txt(p.nombre, 60),
+    entrega: p.entrega === "Domicilio" ? "Domicilio" : "Recoger en el local",
+    dir: txt(p.dir, 140),
+    ref: txt(p.ref, 140),
+    hora: txt(p.hora, 30),
+    pago: p.pago === "Transferencia" ? "Transferencia" : "Efectivo",
+  };
+}
+
+function conClave(request, env) {
+  if (!env.REPORTE_CLAVE) return json({ error: "Falta configurar la clave (REPORTE_CLAVE) en Cloudflare." }, 503);
+  if ((request.headers.get("x-clave") || "") !== env.REPORTE_CLAVE) return json({ error: "Clave incorrecta." }, 401);
+  return null;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const contador = () => env.CONTADOR.get(env.CONTADOR.idFromName(CONTADOR));
 
     if (url.pathname === "/api/pedido" && request.method === "POST") {
-      let id = "";
-      try { id = String((await request.json()).id || "").slice(0, 40); } catch {}
+      let body = {};
+      try { body = await request.json(); } catch {}
+      const id = String(body.id || "").slice(0, 40);
       if (!/^[a-zA-Z0-9-]{8,40}$/.test(id)) return json({ error: "id inválido" }, 400);
-      const contador = env.CONTADOR.get(env.CONTADOR.idFromName(CONTADOR));
-      return json(await contador.siguiente(id));
+      return json(await contador().siguiente(id, limpiarPedido(body.pedido)));
+    }
+
+    if (url.pathname === "/api/cocina" && request.method === "GET") {
+      return conClave(request, env) || json(await contador().pedidosHoy());
+    }
+
+    if (url.pathname === "/api/cocina/marcar" && request.method === "POST") {
+      const no = conClave(request, env); if (no) return no;
+      let body = {};
+      try { body = await request.json(); } catch {}
+      return json(await contador().marcar(ent(body.numero, 1, 100000), body.estado === "nuevo" ? "nuevo" : "impreso"));
     }
 
     if (url.pathname === "/api/reporte") {
-      const clave = request.headers.get("x-clave") || "";
-      if (!env.REPORTE_CLAVE) return json({ error: "Falta configurar la clave del reporte en Cloudflare." }, 503);
-      if (clave !== env.REPORTE_CLAVE) return json({ error: "Clave incorrecta." }, 401);
-      const contador = env.CONTADOR.get(env.CONTADOR.idFromName(CONTADOR));
-      return json(await contador.reporte());
+      return conClave(request, env) || json(await contador().reporte());
     }
 
     if (url.pathname === "/api/reiniciar" && request.method === "POST") {
-      const clave = request.headers.get("x-clave") || "";
-      if (!env.REPORTE_CLAVE) return json({ error: "Falta configurar la clave del reporte en Cloudflare." }, 503);
-      if (clave !== env.REPORTE_CLAVE) return json({ error: "Clave incorrecta." }, 401);
-      const contador = env.CONTADOR.get(env.CONTADOR.idFromName(CONTADOR));
-      return json(await contador.reiniciarHoy());
+      return conClave(request, env) || json(await contador().reiniciarHoy());
     }
 
     if (url.pathname.startsWith("/api/")) return json({ error: "No encontrado" }, 404);
@@ -59,29 +93,64 @@ export default {
 };
 
 /* Un solo contador para todo el restaurante. Guarda:
-   d:<fecha>   → cuántos números se dieron ese día
-   ids:<fecha> → { idDelCarrito: número } para no dar dos números al mismo pedido */
+   d:<fecha>          → cuántos números se dieron ese día (para el reporte; se conserva)
+   ids:<fecha>        → { idDelCarrito: número } para no dar dos números al mismo pedido
+   o:<fecha>:<número> → el pedido completo, para la pantalla de cocina (solo el día) */
 export class Contador extends DurableObject {
-  async siguiente(id) {
+  async siguiente(id, pedido) {
     const fecha = hoyColombia();
     const ids = (await this.ctx.storage.get("ids:" + fecha)) || {};
-    if (ids[id]) return { numero: ids[id], fecha, repetido: true };
+    const clave = (n) => `o:${fecha}:${String(n).padStart(4, "0")}`;
+
+    // El mismo carrito enviado otra vez: conserva el número y actualiza el pedido
+    if (ids[id]) {
+      const numero = ids[id];
+      if (pedido) {
+        const o = (await this.ctx.storage.get(clave(numero))) || { numero, creado: Date.now(), estado: "nuevo" };
+        if (o.pedido && JSON.stringify(o.pedido) !== JSON.stringify(pedido) && o.estado === "impreso") o.cambiado = true;
+        o.pedido = pedido; o.actualizado = Date.now();
+        await this.ctx.storage.put(clave(numero), o);
+      }
+      return { numero, fecha, repetido: true };
+    }
 
     const numero = ((await this.ctx.storage.get("d:" + fecha)) || 0) + 1;
     ids[id] = numero;
-    await this.ctx.storage.put({ ["d:" + fecha]: numero, ["ids:" + fecha]: ids });
+    const lote = { ["d:" + fecha]: numero, ["ids:" + fecha]: ids };
+    if (pedido) lote[clave(numero)] = { numero, creado: Date.now(), estado: "nuevo", pedido };
+    await this.ctx.storage.put(lote);
 
-    // Limpia los ids de días anteriores (solo se necesitan los de hoy)
-    const viejos = await this.ctx.storage.list({ prefix: "ids:" });
-    const borrar = [...viejos.keys()].filter((k) => k !== "ids:" + fecha);
-    if (borrar.length) await this.ctx.storage.delete(borrar);
+    // Borra los datos de clientes de días anteriores (privacidad)
+    const viejos = [
+      ...(await this.ctx.storage.list({ prefix: "ids:" })).keys(),
+      ...(await this.ctx.storage.list({ prefix: "o:" })).keys(),
+    ].filter((k) => !k.startsWith("ids:" + fecha) && !k.startsWith("o:" + fecha + ":"));
+    for (let i = 0; i < viejos.length; i += 100) await this.ctx.storage.delete(viejos.slice(i, i + 100));
 
     return { numero, fecha };
   }
 
+  async pedidosHoy() {
+    const fecha = hoyColombia();
+    const lista = await this.ctx.storage.list({ prefix: `o:${fecha}:` });
+    return { fecha, pedidos: [...lista.values()].reverse() };
+  }
+
+  async marcar(numero, estado) {
+    const k = `o:${hoyColombia()}:${String(numero).padStart(4, "0")}`;
+    const o = await this.ctx.storage.get(k);
+    if (!o) return { ok: false };
+    o.estado = estado; o.cambiado = false;
+    if (estado === "impreso") o.impreso = Date.now();
+    await this.ctx.storage.put(k, o);
+    return { ok: true };
+  }
+
   async reiniciarHoy() {
     const fecha = hoyColombia();
-    await this.ctx.storage.delete(["d:" + fecha, "ids:" + fecha]);
+    const hoy = [...(await this.ctx.storage.list({ prefix: `o:${fecha}:` })).keys()];
+    const borrar = ["d:" + fecha, "ids:" + fecha, ...hoy];
+    for (let i = 0; i < borrar.length; i += 100) await this.ctx.storage.delete(borrar.slice(i, i + 100));
     return { ok: true, fecha };
   }
 

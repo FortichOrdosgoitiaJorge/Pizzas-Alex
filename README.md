@@ -39,6 +39,7 @@ pizzas-alex/
 │   ├── menu.js          ← CARTA Y CONFIGURACIÓN (lo que se edita)
 │   ├── propuesta.html   ← Pantalla de costos para el dueño (/propuesta)
 │   ├── reporte.html     ← Reporte de pedidos por día (/reporte, con clave)
+│   ├── cocina.html      ← Pantalla de pedidos e impresión de tirillas (/cocina, con clave)
 │   ├── logo.svg         ← Logo del restaurante (vector, se ve nítido en cualquier tamaño)
 │   ├── icono.svg        ← Ícono de la pestaña del navegador (la tajada)
 │   ├── icono-180.png    ← Ícono al guardar la página en el celular
@@ -53,7 +54,7 @@ pizzas-alex/
 │   ├── icono-pizzas-alex.svg      ← solo la tajada
 │   └── fuente/                    ← script y fuente para regenerar el logo
 ├── src/
-│   └── worker.js        ← Contador de pedidos del día y API del reporte
+│   └── worker.js        ← Contador, pedidos de cocina y API del reporte
 ├── wrangler.jsonc       ← Configuración de Cloudflare
 └── README.md
 ```
@@ -186,6 +187,36 @@ La clave no va en el código ni en GitHub. Para probar en el PC, crea un archivo
 
 ---
 
+## Pantalla de cocina e impresión de pedidos
+
+https://pizzas-alex.platos.workers.dev/cocina queda abierta en el computador del restaurante.
+
+- Cada pedido que el cliente envía desde la carta aparece solo, **con sonido**, con su número (el mismo del WhatsApp), productos, notas, total, cliente, entrega y forma de pago.
+- **🖨 Imprimir** saca la tirilla de 58 mm y pasa el pedido a "Impresos". Se puede reimprimir.
+- Si el cliente cambia el pedido después de imprimirlo, vuelve a "Por imprimir" marcado como **"Cambió después de imprimir"**, y la tirilla sale con **PEDIDO MODIFICADO**.
+- Se entra con la misma clave del reporte (`REPORTE_CLAVE`).
+- Si el cliente toca "Enviar" pero no manda el WhatsApp, el pedido igual aparece. Lo normal es imprimir cuando llega el mensaje.
+- Si el contador no respondió (respaldo con código de hora), ese pedido **no** aparece en la pantalla; llega solo por WhatsApp.
+
+**Privacidad:** el nombre y la dirección de los clientes se guardan solo durante el día. Se borran solos con el primer pedido del día siguiente, y también con "Reiniciar conteo de hoy". El reporte solo guarda cuántos pedidos hubo.
+
+### Instalar la impresora (una sola vez)
+
+1. **Impresora recomendada:** térmica de 58 mm **USB** (por ejemplo SAT Q15U o Jaltech JAL58M). Por USB es más confiable que por Bluetooth en un computador.
+2. Instala el driver que trae la impresora en Windows y, en sus preferencias, elige papel de **58 mm**.
+3. En Chrome abre `/cocina`, toca **Imprimir** en un pedido de prueba y, en la ventana de impresión, elige la impresora térmica, **Márgenes: ninguno** y desactiva **Encabezados y pies de página**.
+
+### Imprimir con un solo toque (sin ventana de impresión)
+
+1. Deja la impresora térmica como **predeterminada** en Windows.
+2. Crea un acceso directo de Chrome en el escritorio. Clic derecho → **Propiedades** → en **Destino**, al final, agrega un espacio y:
+   ```
+   --kiosk-printing https://pizzas-alex.platos.workers.dev/cocina
+   ```
+3. Cierra Chrome del todo y ábrelo desde ese acceso directo. Ahora **Imprimir** saca la tirilla de una, sin preguntar.
+
+---
+
 ## Propuesta de costos
 
 Pantalla para mostrarle al dueño la inversión: https://pizzas-alex.platos.workers.dev/propuesta
@@ -233,7 +264,9 @@ La línea del restaurante ya es **WhatsApp Business**. Desde la app, en *Herrami
 - [x] Worker `pizzas-alex` en Cloudflare conectado al repositorio
 - [x] QR que abre la carta (`qr/`)
 - [x] Número de pedido del día y reporte (plan Plus)
+- [x] Pantalla de cocina con impresión de tirillas (`/cocina`)
 - [ ] Configurar el secreto `REPORTE_CLAVE` en Cloudflare
+- [ ] Comprar e instalar la impresora térmica de 58 mm USB
 - [ ] Pruebas en Android, iPhone y navegador de Instagram
 
 ---
