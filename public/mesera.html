@@ -102,6 +102,10 @@ main h2{font-size:13px;letter-spacing:.3px;color:var(--o);margin:18px 2px 8px;sc
 .ok .chk{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#063b1d;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 .toast{position:fixed;left:50%;top:14px;z-index:60;transform:translate(-50%,-150%);background:#0b5a22;border:1px solid var(--y2);border-radius:99px;padding:10px 16px;font-size:14px;font-weight:600;transition:transform .3s var(--ease);white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
 .toast.show{transform:translate(-50%,0)}
+.instalar{display:none;margin:14px auto 0;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--y2);background:transparent;color:var(--y);font-weight:800;font-size:15px;cursor:pointer}
+.instalar.ver{display:inline-flex;align-items:center;gap:8px}
+.ios-ayuda{display:none;max-width:340px;margin:12px auto 0;font-size:14px;line-height:1.5;color:var(--t2);background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
+.ios-ayuda.ver{display:block}
 </style>
 </head>
 <body>
@@ -117,6 +121,8 @@ main h2{font-size:13px;letter-spacing:.3px;color:var(--o);margin:18px 2px 8px;sc
     <button class="go" type="submit">Entrar</button>
   </form>
   <div class="err" id="err" role="alert"></div>
+  <button class="instalar" id="instalar" type="button">📲 Instalar app "Meseras"</button>
+  <div class="ios-ayuda" id="iosAyuda">Para tenerla como app en iPhone: toca <b>Compartir</b> (el cuadro con la flecha ↑) y luego <b>“Agregar a inicio”</b>.</div>
 </section>
 
 <div class="app" id="app" hidden>
@@ -200,6 +206,8 @@ const nuevoId = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toStr
 
 /* ---------- acceso ---------- */
 try { $("#nombre").value = localStorage.getItem("mesera") || ""; $("#clave").value = localStorage.getItem("meseraClave") || ""; } catch(e){}
+// Si el celular ya tiene nombre y clave guardados, entra solo
+if ($("#nombre").value && $("#clave").value) setTimeout(() => $("#f").requestSubmit(), 50);
 $("#f").addEventListener("submit", async e => {
   e.preventDefault();
   mesera = $("#nombre").value.trim(); clave = $("#clave").value;
@@ -316,6 +324,24 @@ $("#nuevo").onclick = ocultar;
 
 let tt;
 function toast(s){ $("#toast").textContent = s; $("#toast").classList.add("show"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("show"), 1600); }
+}
+/* ---------- instalar como app ---------- */
+{
+  const btn = document.getElementById("instalar"), ayuda = document.getElementById("iosAyuda");
+  const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let aviso = null;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); aviso = e; if (!instalada) btn.classList.add("ver"); });
+  if (!instalada && ios) btn.classList.add("ver");
+  btn.addEventListener("click", async () => {
+    if (aviso) { aviso.prompt(); const r = await aviso.userChoice; if (r.outcome === "accepted") btn.classList.remove("ver"); aviso = null; }
+    else if (ios) ayuda.classList.toggle("ver");
+    else ayuda.classList.add("ver"), ayuda.innerHTML = 'En Chrome: toca el menú <b>⋮</b> (arriba a la derecha) y luego <b>“Instalar app”</b> o <b>“Agregar a pantalla principal”</b>.';
+  });
+  addEventListener("appinstalled", () => btn.classList.remove("ver"));
+  // Si no llega el aviso de Chrome en unos segundos, igual mostramos el botón con las instrucciones del menú
+  setTimeout(() => { if (!instalada && !aviso) btn.classList.add("ver"); }, 4000);
 }
 </script>
 </body>

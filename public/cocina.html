@@ -86,7 +86,13 @@ li .p{white-space:nowrap;color:var(--t2);font-size:14px}
 .imp{flex:1;height:52px;border-radius:14px;background:var(--y2);color:#1f2a00;font-weight:800;font-size:16px}
 .imp.re{background:transparent;border:1px solid var(--line);color:var(--t2);font-size:14px}
 @media (max-width:700px){header{position:static}.bar{padding:10px 14px;gap:10px}.bar img{height:38px}main{padding:14px}}
+.mudo{display:block;width:calc(100% - 28px);max-width:1372px;margin:12px auto 0;height:52px;border-radius:14px;background:#7a2617;color:#fff;font-weight:800;font-size:15px;border:1px solid var(--warn)}
+.mudo[hidden]{display:none}
 iframe#tk{position:fixed;width:0;height:0;border:0;right:0;bottom:0}
+.instalar{display:none;margin:14px auto 0;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--y2);background:transparent;color:var(--y);font-weight:800;font-size:15px;cursor:pointer}
+.instalar.ver{display:inline-flex;align-items:center;gap:8px}
+.ios-ayuda{display:none;max-width:340px;margin:12px auto 0;font-size:14px;line-height:1.5;color:var(--t2);background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
+.ios-ayuda.ver{display:block}
 </style>
 </head>
 <body>
@@ -100,6 +106,8 @@ iframe#tk{position:fixed;width:0;height:0;border:0;right:0;bottom:0}
     <button type="submit">Entrar</button>
   </form>
   <div class="err" id="err" role="alert"></div>
+  <button class="instalar" id="instalar" type="button">📲 Instalar app "Cocina"</button>
+  <div class="ios-ayuda" id="iosAyuda">Para tenerla como app en iPhone: toca <b>Compartir</b> (el cuadro con la flecha ↑) y luego <b>“Agregar a inicio”</b>.</div>
 </section>
 
 <section id="app" hidden>
@@ -117,6 +125,7 @@ iframe#tk{position:fixed;width:0;height:0;border:0;right:0;bottom:0}
     <button class="tool" id="probar" type="button">🔊 Probar sonido</button>
     <span class="estado" id="estado"><i></i><span>Conectando…</span></span>
   </div></header>
+  <button type="button" id="mudo" class="mudo" hidden>🔇 Toca aquí para activar el sonido de pedidos</button>
   <main><div class="grid" id="grid"></div></main>
 </section>
 <iframe id="tk" title="Tirilla" aria-hidden="true"></iframe>
@@ -131,6 +140,8 @@ let clave = "", pedidos = [], vistos = null, filtro = "pend", origen = "", sonid
 
 try { $("#clave").value = localStorage.getItem("reporteClave") || ""; sonido = localStorage.getItem("cocinaSonido") !== "no"; } catch(e){}
 $("#sonido").textContent = sonido ? "🔔 Sonido: sí" : "🔕 Sonido: no";
+// Si ya hay clave guardada, entra sola al abrir la app
+if ($("#clave").value) setTimeout(() => $("#f").requestSubmit(), 50);
 
 /* ---------- acceso ---------- */
 $("#f").addEventListener("submit", async e => {
@@ -143,7 +154,7 @@ $("#f").addEventListener("submit", async e => {
     try { localStorage.setItem("reporteClave", clave); } catch(e){}
     $("#login").hidden = true; $("#app").hidden = false; $("#err").textContent = "";
     clearInterval(timer); timer = setInterval(cargar, 6000);
-    despierta();
+    despierta(); avisoSonido();
   }
 });
 
@@ -227,6 +238,8 @@ $("#src").addEventListener("click", e => {
 });
 $("#sonido").addEventListener("click", () => {
   sonido = !sonido; $("#sonido").textContent = sonido ? "🔔 Sonido: sí" : "🔕 Sonido: no";
+// Si ya hay clave guardada, entra sola al abrir la app
+if ($("#clave").value) setTimeout(() => $("#f").requestSubmit(), 50);
   try { localStorage.setItem("cocinaSonido", sonido ? "si" : "no"); } catch(e){}
   if (sonido) timbre();
 });
@@ -264,7 +277,14 @@ function campana(){
   }, 20000);
 }
 // Cualquier toque en la pantalla confirma que alguien la vio y detiene la repetición
-document.addEventListener("pointerdown", () => { clearInterval(alerta); try { ctx && ctx.resume(); } catch(e){} }, true);
+document.addEventListener("pointerdown", () => {
+  clearInterval(alerta);
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch(e){}
+  setTimeout(avisoSonido, 300);
+}, true);
+/* El navegador no deja sonar nada hasta que alguien toque la pantalla una vez */
+function avisoSonido(){ $("#mudo").hidden = !!(ctx && ctx.state === "running") || !sonido || $("#app").hidden; }
+setInterval(avisoSonido, 3000);
 $("#probar").addEventListener("click", () => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} const s0 = sonido; sonido = true; timbre(); sonido = s0; });
 
 /* ---------- tirilla 58 mm ---------- */
@@ -311,6 +331,24 @@ $("#grid").addEventListener("click", async e => {
   } catch(e){}
   p.estado = "impreso"; p.impreso = Date.now(); p.cambiado = false; pintar();
 });
+}
+/* ---------- instalar como app ---------- */
+{
+  const btn = document.getElementById("instalar"), ayuda = document.getElementById("iosAyuda");
+  const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let aviso = null;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); aviso = e; if (!instalada) btn.classList.add("ver"); });
+  if (!instalada && ios) btn.classList.add("ver");
+  btn.addEventListener("click", async () => {
+    if (aviso) { aviso.prompt(); const r = await aviso.userChoice; if (r.outcome === "accepted") btn.classList.remove("ver"); aviso = null; }
+    else if (ios) ayuda.classList.toggle("ver");
+    else ayuda.classList.add("ver"), ayuda.innerHTML = 'En Chrome: toca el menú <b>⋮</b> (arriba a la derecha) y luego <b>“Instalar app”</b> o <b>“Agregar a pantalla principal”</b>.';
+  });
+  addEventListener("appinstalled", () => btn.classList.remove("ver"));
+  // Si no llega el aviso de Chrome en unos segundos, igual mostramos el botón con las instrucciones del menú
+  setTimeout(() => { if (!instalada && !aviso) btn.classList.add("ver"); }, 4000);
 }
 </script>
 </body>

@@ -267,7 +267,7 @@ Todos en la carpeta `qr/`. Apuntan a direcciones fijas: **no hay que reimprimirl
 | `qr-carta-pizzas-alex.png` | Afiche grande de la carta para clientes | la carta |
 | `qr-propuesta.png` | Para mostrarle la propuesta al dueño | `/propuesta` |
 
-**Escanear una sola vez:** `/mesera` y `/cocina` se pueden instalar como app. Al abrirlas, Chrome ofrece **Instalar app** (o en el menú ⋮ → **Agregar a pantalla de inicio**; en iPhone, Compartir → **Agregar a inicio**). Queda un ícono "Meseras" o "Cocina", y como la página recuerda el nombre y la clave, desde ahí entran directo. La cocina además mantiene la pantalla encendida mientras está abierta.
+**Escanear una sola vez:** `/mesera` y `/cocina` tienen un botón **📲 Instalar app** debajo del ingreso. En Android/Chrome instala la app de una (si no aparece el aviso, menú ⋮ → **Instalar app** o **Agregar a pantalla principal**). En iPhone el botón muestra los pasos: Compartir → **Agregar a inicio**. Queda un ícono "Meseras" o "Cocina" y, como el celular guarda el nombre y la clave, **la app entra sola** al abrirla. Si se cambia la clave, pedirá la nueva una vez. La cocina además mantiene la pantalla encendida mientras está abierta. Como los navegadores no dejan sonar nada hasta que alguien toque la pantalla, al abrirla aparece **"Toca aquí para activar el sonido de pedidos"**: hay que tocarlo una vez al empezar el turno.
 
 Para regenerar los QR: `marca/fuente/generar-qr.py`.
 
