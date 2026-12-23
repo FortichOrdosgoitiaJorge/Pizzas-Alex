@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#013a10">
+<meta name="robots" content="noindex">
+<title>Meseras · Pizzas Alex</title>
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800;900&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#013a10;--s1:#03481a;--s2:#055420;--line:#13702f;--y:#FFD21F;--y2:#F5C211;--o:#E9C64A;--t:#fff;--t2:#e4efdc;--t3:#a9c9a6;--ok:#25D366;--warn:#ffb3a3;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;color:var(--t);background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:0 14px;outline:none}
+input{height:50px}textarea{padding:12px 14px;min-height:56px;resize:vertical;width:100%}
+input:focus,textarea:focus{border-color:var(--y2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+
+/* acceso */
+#login{max-width:380px;margin:9vh auto 0;padding:0 18px;text-align:center}
+#login img{width:200px}
+#login h1{font-family:'Playfair Display',serif;font-size:28px;margin:6px 0 4px}
+#login p{color:var(--t3);margin:0 0 16px}
+#login form{display:grid;gap:10px}
+#login .go{height:52px;border-radius:14px;background:var(--y2);color:#1f2a00;font-weight:800}
+.err{color:var(--warn);font-weight:600;font-size:14px;min-height:20px}
+
+/* app */
+.app{max-width:560px;margin:0 auto;padding-bottom:110px}
+header{position:sticky;top:0;z-index:10;background:rgba(1,58,16,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 14px 0}
+.hrow{display:flex;align-items:center;gap:10px}
+.hrow img{height:38px}
+.hrow .who{flex:1;font-size:14px;color:var(--t3);line-height:1.2}
+.hrow .who b{display:block;color:var(--t);font-size:16px}
+.mesaBtn{height:44px;padding:0 14px;border-radius:12px;background:var(--y2);color:#1f2a00;font-weight:800;white-space:nowrap}
+.mesaBtn.vacia{background:transparent;border:2px dashed var(--y2);color:var(--y)}
+.search{margin-top:10px;position:relative}
+.search input{width:100%;padding-left:40px}
+.search svg{position:absolute;left:13px;top:15px;width:20px;height:20px;stroke:var(--t3)}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats a{flex:none;height:38px;display:flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--s1);color:var(--t2);font-weight:700;font-size:14px;text-decoration:none}
+main{padding:4px 14px}
+main h2{font-size:13px;letter-spacing:.3px;color:var(--o);margin:18px 2px 8px;scroll-margin-top:150px}
+.it{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:8px;min-height:60px}
+.it:active{transform:scale(.99)}
+.it.in{border-color:var(--y2)}
+.it .n{flex:1}.it .n b{display:block;font-size:15px}.it .n small{display:block;font-size:12px;color:var(--t3)}
+.it .p{font-weight:800;color:var(--y);white-space:nowrap;font-size:15px}
+.it .q{min-width:40px;height:40px;border-radius:12px;background:var(--y2);color:#1f2a00;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px}
+.empty{color:var(--t3);text-align:center;padding:30px 10px}
+
+/* barra */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(1,50,14,.97) 35%)}
+.bar button{width:100%;max-width:532px;margin:0 auto;display:flex;align-items:center;gap:12px;height:58px;border-radius:16px;background:var(--y2);color:#1f2a00;font-weight:800;font-size:16px;padding:0 16px}
+.bar .c{background:#1f2a00;color:var(--y);border-radius:10px;min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.bar .g{flex:1;text-align:left}
+
+/* hojas */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;max-height:92vh;overflow:auto;background:#02330e;border-radius:22px 22px 0 0;border-top:1px solid var(--line);transform:translateY(105%);transition:transform .3s var(--ease);padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet.show{transform:none}
+.sheet h3{font-family:'Playfair Display',serif;font-size:24px;margin:4px 40px 6px 0;line-height:1.15}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.35);font-size:20px}
+.pr{color:var(--y);font-weight:800;font-size:18px}
+.lab{display:block;font-size:13px;font-weight:700;color:var(--t2);margin:16px 0 8px}
+.op{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--s1);margin-bottom:8px;text-align:left;font-weight:600}
+.op i{width:20px;height:20px;border-radius:50%;border:2px solid #4f8f5c;flex:none;position:relative}
+.op.on{border-color:var(--y2)}.op.on i{border-color:var(--y2)}.op.on i::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--y2)}
+.op span{flex:1}.op em{font-style:normal;color:var(--y);font-weight:800}
+.foot{display:flex;gap:10px;margin-top:16px;position:sticky;bottom:0;padding-top:10px;background:linear-gradient(transparent,#02330e 30%)}
+.step{display:flex;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:14px;height:54px}
+.step button{width:46px;height:54px;font-size:22px;font-weight:800;color:var(--y)}
+.step span{min-width:26px;text-align:center;font-weight:800;font-size:17px}
+.step.sm{height:40px}.step.sm button{width:36px;height:40px;font-size:18px}
+.cta{flex:1;height:54px;border-radius:14px;background:var(--y2);color:#1f2a00;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.cta.full{justify-content:center}
+.cta:disabled{opacity:.6}
+.ln{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ln .d{flex:1}.ln .d b{display:block;font-size:15px}.ln .d small{display:block;font-size:12px;color:var(--o)}.ln .d em{display:block;font-style:normal;font-size:12px;color:var(--t3)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 0;font-weight:700}
+.tot b{font-family:'Playfair Display',serif;font-size:26px;color:var(--y)}
+.mesas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.mesas button{height:52px;border-radius:12px;background:var(--s1);border:1px solid var(--line);font-weight:800;font-size:17px}
+.mesas button.on{background:var(--y2);border-color:var(--y2);color:#1f2a00}
+.otra{display:flex;gap:8px;margin-top:8px}.otra input{flex:1}
+/* listo */
+.ok{text-align:center;padding:30px 10px 10px}
+.ok .big{font-family:'Playfair Display',serif;font-size:52px;color:var(--y);line-height:1;font-variant-numeric:lining-nums}
+.ok p{color:var(--t2);margin:10px 0 20px}
+.ok .chk{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#063b1d;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.toast{position:fixed;left:50%;top:14px;z-index:60;transform:translate(-50%,-150%);background:#0b5a22;border:1px solid var(--y2);border-radius:99px;padding:10px 16px;font-size:14px;font-weight:600;transition:transform .3s var(--ease);white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<section id="login">
+  <img src="logo.svg" alt="Super Pizzas Alex">
+  <h1>Toma de pedidos</h1>
+  <p>Para las meseras del local</p>
+  <form id="f">
+    <label for="nombre" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Tu nombre</label>
+    <input id="nombre" placeholder="Tu nombre" autocomplete="given-name" maxlength="30">
+    <label for="clave" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Clave</label>
+    <input id="clave" type="password" placeholder="Clave del equipo" autocomplete="current-password">
+    <button class="go" type="submit">Entrar</button>
+  </form>
+  <div class="err" id="err" role="alert"></div>
+</section>
+
+<div class="app" id="app" hidden>
+  <header>
+    <div class="hrow">
+      <img src="icono.svg" alt="">
+      <div class="who">Mesera<b id="quien"></b></div>
+      <button class="mesaBtn vacia" id="mesaBtn" type="button">Elegir mesa</button>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar producto</label>
+      <input id="q" type="search" placeholder="Buscar: hawaiana, coca…" autocomplete="off">
+    </div>
+    <nav class="cats" id="cats" aria-label="Categorías"></nav>
+  </header>
+  <main id="menu"></main>
+</div>
+
+<div class="bar" id="bar" hidden><button type="button" id="verPedido"><span class="c" id="cnt">0</span><span class="g" id="barTxt">Ver pedido</span><span id="barTot">$0</span></button></div>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="sheet" id="shItem" role="dialog" aria-modal="true" aria-labelledby="iNom">
+  <button class="x" type="button" data-close aria-label="Cerrar">✕</button>
+  <h3 id="iNom"></h3>
+  <div class="pr" id="iPr"></div>
+  <div id="iOps"></div>
+  <label class="lab" for="iNota">Nota (opcional)</label>
+  <textarea id="iNota" placeholder="Ej: sin cebolla, bien tostada…" maxlength="140"></textarea>
+  <div class="foot">
+    <div class="step"><button type="button" id="iMenos" aria-label="Quitar uno">−</button><span id="iQ">1</span><button type="button" id="iMas" aria-label="Agregar uno">+</button></div>
+    <button class="cta" type="button" id="iAdd"><span>Agregar</span><span id="iTot"></span></button>
+  </div>
+</div>
+
+<div class="sheet" id="shPedido" role="dialog" aria-modal="true" aria-labelledby="pTit">
+  <button class="x" type="button" data-close aria-label="Cerrar">✕</button>
+  <div id="pForm">
+    <h3 id="pTit">Pedido</h3>
+    <div id="lines"></div>
+    <div class="tot"><span>Total</span><b id="pTot">$0</b></div>
+    <span class="lab">Mesa</span>
+    <div class="mesas" id="mesas"></div>
+    <div class="otra"><label for="mesaOtra" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Otra mesa</label><input id="mesaOtra" placeholder="Otra (ej: Barra, Terraza 2)" maxlength="12"></div>
+    <label class="lab" for="pNota">Nota para cocina (opcional)</label>
+    <textarea id="pNota" placeholder="Ej: traer primero las bebidas" maxlength="140"></textarea>
+    <div class="err" id="pErr" role="alert"></div>
+    <div class="foot"><button class="cta full" type="button" id="enviar">Enviar a cocina</button></div>
+  </div>
+  <div class="ok" id="pOk" hidden>
+    <div class="chk">✓</div>
+    <div class="big" id="okNum"></div>
+    <p id="okTxt"></p>
+    <button class="cta full" type="button" id="nuevo" style="width:100%">Tomar otro pedido</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="menu.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const fmt = n => "$" + Number(n || 0).toLocaleString("es-CO");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const MENU = window.MENU, NMESAS = window.CONFIG.mesas || 10;
+
+/* productos con su nombre completo (igual que en la carta) */
+const ALL = [];
+MENU.forEach(c => c.items.forEach(it => {
+  it.cat = c.id; it.uid = ALL.length;
+  it.fn = (c.pre && !it.np && !it.n.toLowerCase().includes(c.pre.toLowerCase())) ? c.pre + " " + it.n : it.n;
+  ALL.push(it);
+}));
+const desde = it => it.o && it.o.pr ? Math.min(...it.o.pr) : it.p;
+
+let clave = "", mesera = "", mesa = "", cart = [], pedidoId = null;
+const nuevoId = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+
+/* ---------- acceso ---------- */
+try { $("#nombre").value = localStorage.getItem("mesera") || ""; $("#clave").value = localStorage.getItem("meseraClave") || ""; } catch(e){}
+$("#f").addEventListener("submit", async e => {
+  e.preventDefault();
+  mesera = $("#nombre").value.trim(); clave = $("#clave").value;
+  if (!mesera) { $("#err").textContent = "Escribe tu nombre."; $("#nombre").focus(); return; }
+  $("#err").textContent = "Entrando…";
+  try {
+    const r = await fetch("/api/acceso", {headers: {"x-clave": clave}});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "No se pudo entrar.");
+  } catch (err) { $("#err").textContent = err.message === "Failed to fetch" ? "Sin conexión a internet." : err.message; return; }
+  try { localStorage.setItem("mesera", mesera); localStorage.setItem("meseraClave", clave); } catch(e){}
+  $("#quien").textContent = mesera;
+  $("#login").hidden = true; $("#app").hidden = false; $("#err").textContent = "";
+  pintarMenu();
+});
+
+/* ---------- carta ---------- */
+$("#cats").innerHTML = MENU.map(c => `<a href="#c-${c.id}">${esc(c.t)}</a>`).join("");
+function pintarMenu(){
+  const q = norm($("#q").value.trim());
+  let html = "";
+  MENU.forEach(c => {
+    const its = c.items.filter(it => !q || norm(it.fn + " " + (it.o ? it.o.v.join(" ") : "") + " " + c.t).includes(q));
+    if (!its.length) return;
+    html += `<h2 id="c-${c.id}">${esc(c.t.toUpperCase())}</h2>`;
+    its.forEach(it => {
+      const n = cart.filter(l => l.uid === it.uid).reduce((a, l) => a + l.q, 0);
+      html += `<button type="button" class="it${n ? " in" : ""}" data-u="${it.uid}"><span class="n"><b>${esc(it.n)}</b>${it.o ? `<small>${esc(it.o.v.length + " opciones")}</small>` : ""}</span><span class="p">${it.o && it.o.pr && new Set(it.o.pr).size > 1 ? "desde " : ""}${fmt(desde(it))}</span><span class="q">${n || "+"}</span></button>`;
+    });
+  });
+  $("#menu").innerHTML = html || `<p class="empty">No hay productos con “${esc($("#q").value)}”.</p>`;
+}
+$("#q").addEventListener("input", pintarMenu);
+$("#menu").addEventListener("click", e => { const b = e.target.closest("[data-u]"); if (b) abrirItem(+b.dataset.u); });
+
+/* ---------- hojas ---------- */
+let abierta = null;
+function mostrar(el){ abierta = el; $("#scrim").classList.add("show"); el.classList.add("show"); document.body.style.overflow = "hidden"; }
+function ocultar(){ if (!abierta) return; abierta.classList.remove("show"); $("#scrim").classList.remove("show"); document.body.style.overflow = ""; abierta = null; }
+$("#scrim").onclick = ocultar;
+document.addEventListener("keydown", e => { if (e.key === "Escape") ocultar(); });
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = ocultar);
+
+/* producto */
+let it = null, op = 0, qn = 1;
+const unit = () => it.o && it.o.pr ? it.o.pr[op] : it.p;
+function abrirItem(uid){
+  it = ALL[uid]; op = 0; qn = 1;
+  $("#iNom").textContent = it.fn; $("#iNota").value = "";
+  pintarOps(); mostrar($("#shItem"));
+}
+function pintarOps(){
+  $("#iPr").textContent = fmt(unit());
+  $("#iOps").innerHTML = it.o ? `<span class="lab">${esc(it.o.t)}</span>` + it.o.v.map((v, i) => `<button type="button" class="op${i === op ? " on" : ""}" data-op="${i}" role="radio" aria-checked="${i === op}"><i></i><span>${esc(v)}</span>${it.o.pr ? `<em>${fmt(it.o.pr[i])}</em>` : ""}</button>`).join("") : "";
+  $("#iQ").textContent = qn; $("#iTot").textContent = fmt(unit() * qn);
+}
+$("#iOps").addEventListener("click", e => { const b = e.target.closest("[data-op]"); if (b) { op = +b.dataset.op; pintarOps(); } });
+$("#iMenos").onclick = () => { if (qn > 1) { qn--; pintarOps(); } };
+$("#iMas").onclick = () => { qn++; pintarOps(); };
+$("#iAdd").onclick = () => {
+  const o = it.o ? it.o.v[op] : "", nota = $("#iNota").value.trim(), p = unit();
+  const ex = cart.find(l => l.uid === it.uid && l.o === o && l.nota === nota);
+  ex ? ex.q += qn : cart.push({uid: it.uid, o, nota, q: qn, p});
+  ocultar(); toast(`${qn} × ${it.fn}`); actualizar();
+};
+
+/* pedido */
+function actualizar(){
+  const c = cart.reduce((a, l) => a + l.q, 0), t = cart.reduce((a, l) => a + l.q * l.p, 0);
+  if (!c) pedidoId = null;
+  $("#bar").hidden = !c; $("#cnt").textContent = c; $("#barTot").textContent = fmt(t); $("#pTot").textContent = fmt(t);
+  $("#barTxt").textContent = mesa ? `Ver pedido · Mesa ${mesa}` : "Ver pedido";
+  $("#mesaBtn").textContent = mesa ? `Mesa ${mesa}` : "Elegir mesa"; $("#mesaBtn").classList.toggle("vacia", !mesa);
+  $("#lines").innerHTML = cart.map((l, i) => `<div class="ln"><div class="d"><b>${esc(ALL[l.uid].fn)}</b>${l.o ? `<small>${esc(l.o)}</small>` : ""}${l.nota ? `<em>“${esc(l.nota)}”</em>` : ""}</div><div class="step sm"><button type="button" data-m="${i}" aria-label="Quitar uno">−</button><span>${l.q}</span><button type="button" data-p="${i}" aria-label="Agregar uno">+</button></div></div>`).join("") || `<p class="empty">El pedido está vacío.</p>`;
+  $("#mesas").innerHTML = Array.from({length: NMESAS}, (_, i) => String(i + 1)).map(m => `<button type="button" data-mesa="${m}" class="${m === mesa ? "on" : ""}">${m}</button>`).join("");
+  pintarMenu();
+}
+$("#lines").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.p) cart[+b.dataset.p].q++;
+  if (b.dataset.m) { const i = +b.dataset.m; if (--cart[i].q <= 0) cart.splice(i, 1); }
+  actualizar(); if (!cart.length) ocultar();
+});
+$("#mesas").addEventListener("click", e => { const b = e.target.closest("[data-mesa]"); if (b) { mesa = b.dataset.mesa; $("#mesaOtra").value = ""; $("#pErr").textContent = ""; actualizar(); } });
+$("#mesaOtra").addEventListener("input", e => { mesa = e.target.value.trim(); $("#pErr").textContent = ""; actualizar(); });
+function abrirPedido(){ $("#pForm").hidden = false; $("#pOk").hidden = true; $("#pErr").textContent = ""; actualizar(); mostrar($("#shPedido")); }
+$("#verPedido").onclick = abrirPedido;
+$("#mesaBtn").onclick = () => { if (cart.length) abrirPedido(); else { toast("Agrega productos y elige la mesa al enviar"); } };
+
+$("#enviar").onclick = async () => {
+  if (!cart.length) return;
+  if (!mesa) { $("#pErr").textContent = "Elige la mesa."; return; }
+  const b = $("#enviar"); b.disabled = true; b.textContent = "Enviando…"; $("#pErr").textContent = "";
+  if (!pedidoId) pedidoId = nuevoId();
+  const pedido = {
+    items: cart.map(l => ({c: l.q, n: ALL[l.uid].fn, o: l.o, nota: l.nota, p: l.p * l.q})),
+    total: cart.reduce((a, l) => a + l.q * l.p, 0), mesa, mesera, nota: $("#pNota").value.trim()
+  };
+  try {
+    const r = await fetch("/api/mesa", {method: "POST", headers: {"content-type": "application/json", "x-clave": clave}, body: JSON.stringify({id: pedidoId, pedido})});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "No se pudo enviar.");
+    $("#okNum").textContent = "#" + j.numero;
+    $("#okTxt").textContent = `Mesa ${mesa} · ${fmt(pedido.total)} · enviado a cocina`;
+    $("#pForm").hidden = true; $("#pOk").hidden = false;
+    cart = []; pedidoId = null; $("#pNota").value = ""; mesa = "";
+    actualizar(); $("#bar").hidden = true;
+  } catch (err) {
+    $("#pErr").textContent = err.message === "Failed to fetch" ? "No se pudo enviar: revisa el internet e inténtalo otra vez. El pedido sigue aquí." : err.message;
+  }
+  b.disabled = false; b.textContent = "Enviar a cocina";
+};
+$("#nuevo").onclick = ocultar;
+
+let tt;
+function toast(s){ $("#toast").textContent = s; $("#toast").classList.add("show"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("show"), 1600); }
+}
+</script>
+</body>
+</html>

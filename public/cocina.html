@@ -70,6 +70,13 @@ li .p{white-space:nowrap;color:var(--t2);font-size:14px}
 .tot b{color:var(--y)}
 .cli{font-size:14px;color:var(--t2);display:grid;gap:3px}
 .cli b{color:var(--t)}
+.cli .mesa{font-size:20px;font-weight:800;color:var(--y)}
+.cli .nt{color:var(--warn)}
+.org{display:inline-block;vertical-align:6px;margin-left:6px;font-size:12px;font-weight:800;border-radius:8px;padding:3px 8px}
+.org.m{background:var(--y2);color:#1f2a00}.org.d{background:#0b141a;color:#e9edef}
+.src{display:flex;gap:6px}
+.src button{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--t2);font-weight:700;font-size:13px}
+.src button.on{border-color:var(--y2);color:var(--y)}
 .acc{display:flex;gap:8px;margin-top:2px}
 .imp{flex:1;height:52px;border-radius:14px;background:var(--y2);color:#1f2a00;font-weight:800;font-size:16px}
 .imp.re{background:transparent;border:1px solid var(--line);color:var(--t2);font-size:14px}
@@ -83,7 +90,7 @@ iframe#tk{position:fixed;width:0;height:0;border:0;right:0;bottom:0}
   <p>Pantalla de cocina y caja</p>
   <form id="f">
     <label for="clave" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Clave</label>
-    <input id="clave" type="password" placeholder="Clave del restaurante" autocomplete="current-password">
+    <input id="clave" type="password" placeholder="Clave del restaurante o del equipo" autocomplete="current-password">
     <button type="submit">Entrar</button>
   </form>
   <div class="err" id="err" role="alert"></div>
@@ -99,6 +106,7 @@ iframe#tk{position:fixed;width:0;height:0;border:0;right:0;bottom:0}
       <button data-v="imp">Impresos<b id="cImp">0</b></button>
       <button data-v="todos">Todos<b id="cTodos">0</b></button>
     </div>
+    <div class="src" id="src"><button class="on" data-s="">Todo</button><button data-s="mesa">🍽 Mesas</button><button data-s="domicilio">🛵 Carta</button></div>
     <button class="tool" id="sonido" type="button">🔔 Sonido: sí</button>
     <span class="estado" id="estado"><i></i><span>Conectando…</span></span>
   </div></header>
@@ -112,7 +120,7 @@ const $ = s => document.querySelector(s);
 const fmt = n => "$" + Number(n || 0).toLocaleString("es-CO");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hora = t => new Date(t).toLocaleTimeString("es-CO", {hour: "numeric", minute: "2-digit"});
-let clave = "", pedidos = [], vistos = null, filtro = "pend", sonido = true, timer = null, ctx = null;
+let clave = "", pedidos = [], vistos = null, filtro = "pend", origen = "", sonido = true, timer = null, ctx = null;
 
 try { $("#clave").value = localStorage.getItem("reporteClave") || ""; sonido = localStorage.getItem("cocinaSonido") !== "no"; } catch(e){}
 $("#sonido").textContent = sonido ? "🔔 Sonido: sí" : "🔕 Sonido: no";
@@ -164,7 +172,8 @@ function pintar(recien = []){
   $("#cImp").textContent = pedidos.filter(p => p.estado === "impreso" && !p.cambiado).length;
   $("#cTodos").textContent = pedidos.length;
   document.title = (pend.length ? `(${pend.length}) ` : "") + "Pedidos · Pizzas Alex";
-  const lista = filtro === "pend" ? pend.slice().reverse() : filtro === "imp" ? pedidos.filter(p => !porImprimir(p)) : pedidos;
+  let lista = filtro === "pend" ? pend.slice().reverse() : filtro === "imp" ? pedidos.filter(p => !porImprimir(p)) : pedidos;
+  if (origen) lista = lista.filter(p => ((p.pedido || {}).tipo || "domicilio") === origen);
   if (!lista.length) {
     $("#grid").innerHTML = `<p class="vacio">${filtro === "pend" ? "No hay pedidos por imprimir. Los nuevos aparecen aquí solos, con sonido." : "Todavía no hay pedidos aquí."}</p>`;
     return;
@@ -173,14 +182,18 @@ function pintar(recien = []){
     const o = p.pedido || {}, cls = p.cambiado ? "cambiado" : p.estado === "impreso" ? "" : "nuevo";
     const tag = p.cambiado ? '<span class="tag c">Cambió después de imprimir</span>' : p.estado === "impreso" ? `<span class="tag i">Impreso ${hora(p.impreso)}</span>` : '<span class="tag n">Nuevo</span>';
     return `<article class="card ${cls}${recien.includes(p.numero) ? " recien" : ""}">
-      <div class="top"><span class="num">#${p.numero}</span><span class="hora">${hora(p.creado)}<br>${tag}</span></div>
+      <div class="top"><span><span class="num">#${p.numero}</span> <span class="org ${o.tipo === "mesa" ? "m" : "d"}">${o.tipo === "mesa" ? "Mesa " + esc(o.mesa) : "Carta"}</span></span><span class="hora">${hora(p.creado)}<br>${tag}</span></div>
       <ul>${(o.items || []).map(i => `<li><span class="q">${i.c}×</span><span class="d">${esc(i.n)}${i.o ? `<small>${esc(i.o)}</small>` : ""}${i.nota ? `<em>Nota: ${esc(i.nota)}</em>` : ""}</span><span class="p">${fmt(i.p)}</span></li>`).join("")}</ul>
       <div class="tot"><span>Total</span><b>${fmt(o.total)}</b></div>
-      <div class="cli">
+      ${o.tipo === "mesa" ? `<div class="cli">
+        <span class="mesa">🍽 Mesa ${esc(o.mesa)}</span>
+        <span>Mesera: <b>${esc(o.mesera || "—")}</b></span>
+        ${o.nota ? `<span class="nt">Nota: ${esc(o.nota)}</span>` : ""}
+      </div>` : `<div class="cli">
         <span><b>${esc(o.nombre || "Sin nombre")}</b> · ${o.entrega === "Domicilio" ? "🛵 Domicilio" : "🏃 Recoge en el local" + (o.hora ? " a las " + esc(o.hora) : "")}</span>
         ${o.dir ? `<span>${esc(o.dir)}</span>` : ""}${o.ref ? `<span>Ref: ${esc(o.ref)}</span>` : ""}
         <span>${o.pago === "Transferencia" ? "💳 Transferencia (pago anticipado)" : "💵 Efectivo"}</span>
-      </div>
+      </div>`}
       <div class="acc"><button type="button" class="imp${p.estado === "impreso" && !p.cambiado ? " re" : ""}" data-imp="${p.numero}">${p.estado === "impreso" && !p.cambiado ? "Reimprimir" : "🖨 Imprimir"}</button></div>
     </article>`;
   }).join("");
@@ -189,6 +202,12 @@ document.querySelector(".tabs").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   filtro = b.dataset.v;
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  pintar();
+});
+$("#src").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  origen = b.dataset.s;
+  document.querySelectorAll("#src button").forEach(x => x.classList.toggle("on", x === b));
   pintar();
 });
 $("#sonido").addEventListener("click", () => {
@@ -229,6 +248,7 @@ function tirilla(p){
   </style></head><body>
     <div class="c n">SUPER PIZZAS ALEX</div>
     <div class="c big">PEDIDO #${p.numero}</div>
+    ${o.tipo === "mesa" ? `<div class="c big">MESA ${esc(o.mesa)}</div>` : ""}
     <div class="c">${new Date(p.creado).toLocaleDateString("es-CO")} · ${hora(p.creado)}</div>
     ${p.cambiado ? '<div class="c n">** PEDIDO MODIFICADO **</div>' : ""}
     <hr>
@@ -236,11 +256,12 @@ function tirilla(p){
     <hr>
     <div class="tot">${fila("TOTAL", fmt(o.total))}</div>
     <hr>
-    <div class="n">${esc(o.nombre || "Sin nombre")}</div>
+    ${o.tipo === "mesa" ? `<div>Mesera: ${esc(o.mesera || "-")}</div>${o.nota ? `<div class="nota">Nota: ${esc(o.nota)}</div>` : ""}
+    <hr><div class="c">Pedido en mesa</div>` : `<div class="n">${esc(o.nombre || "Sin nombre")}</div>
     <div>${o.entrega === "Domicilio" ? "DOMICILIO" : "RECOGE EN EL LOCAL" + (o.hora ? " - " + esc(o.hora) : "")}</div>
     ${o.dir ? `<div>${esc(o.dir)}</div>` : ""}${o.ref ? `<div>Ref: ${esc(o.ref)}</div>` : ""}
     <div>Pago: ${o.pago === "Transferencia" ? "TRANSFERENCIA (anticipado)" : "EFECTIVO"}</div>
-    <hr><div class="c">Pedido hecho en la carta digital</div>
+    <hr><div class="c">Pedido hecho en la carta digital</div>`}
   </body></html>`;
 }
 $("#grid").addEventListener("click", async e => {

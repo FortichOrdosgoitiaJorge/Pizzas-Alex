@@ -62,8 +62,9 @@ h2 em{font-style:normal;color:var(--y)}
 .plan .ini{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:14px;color:var(--t2)}
 .plan .ini b{color:var(--t)}
 .plan.main{border:2px solid var(--y2);background:#044a18}
+.plan .pn{margin:10px 0 0;font-size:12.5px;color:var(--t3)}
 .cmp{padding:6px 14px}
-.cmp .row{display:grid;grid-template-columns:1fr 56px 56px;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--t2)}
+.cmp .row{display:grid;grid-template-columns:1fr 46px 46px 46px;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--t2)}
 .cmp #cmp .row:last-child{border-bottom:0}
 .cmp .row.h{font-size:13px;color:var(--y)}
 .cmp .row b,.cmp .row i{text-align:center;font-style:normal}
@@ -123,19 +124,25 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
     </ul></div>
   </div>
 
-  <h2>Dos <em>planes</em></h2>
+  <h2>Tres <em>planes</em></h2>
   <div class="plans" id="plans"></div>
 
   <h2>Qué incluye <em>cada uno</em></h2>
   <div class="card cmp">
-    <div class="row h"><span></span><b>Básico</b><b>Plus</b></div>
+    <div class="row h"><span></span><b>Básico</b><b>Plus</b><b>Pro</b></div>
     <div id="cmp"></div>
   </div>
 
   <div class="card plusx">
-    <div class="k">Solo en Plus</div>
+    <div class="k">Plus y Pro</div>
     <p><b>Número de pedido del día.</b> Cada pedido llega como <span class="pill">🧾 Pedido #14</span> y el conteo vuelve a #1 cada medianoche. En cocina y caja se organizan por número: "¿cómo va el #14?".</p>
     <p><b>Reporte mensual de pedidos.</b> Cuántos pedidos entraron por la carta cada día, el promedio y los días más fuertes de la semana, para saber cuándo reforzar personal o lanzar promociones.</p>
+  </div>
+  <div class="card plusx">
+    <div class="k">Solo en Pro</div>
+    <p><b>Pantalla de pedidos con impresión.</b> Cada pedido aparece solo en el computador del local, con sonido, y con un toque sale la tirilla para cocina. No hay que anotar nada a mano.</p>
+    <p><b>Las meseras toman el pedido desde su celular.</b> Eligen la mesa, agregan los productos y lo envían directo a la pantalla de cocina. El cliente que está en el local no tiene que usar nada.</p>
+    <p><b>Domicilios y mesas en un solo lugar.</b> Todos los pedidos del día, con su número, separados por mesa o domicilio.</p>
   </div>
 
   <h2>Se paga <em>sola</em></h2>
@@ -168,19 +175,23 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 const P = {
   planes: [
     {id: "basico", nombre: "Básico", montaje: 150000, mensual: 30000},
-    {id: "plus", nombre: "Plus", montaje: 200000, mensual: 40000, recomendado: true}
+    {id: "plus", nombre: "Plus", montaje: 200000, mensual: 40000},
+    {id: "pro", nombre: "Pro", montaje: 250000, mensual: 50000, recomendado: true, nota: "La impresora térmica no está incluida (desde unos $100.000)."}
   ],
-  // Qué incluye cada plan: [texto, básico, plus]
+  // Qué incluye cada plan: [texto, básico, plus, pro]
   incluye: [
-    ["Carta digital con su logo, colores y productos", 1, 1],
-    ["Pedidos completos directo a su WhatsApp", 1, 1],
-    ["Logo redibujado en alta calidad", 1, 1],
-    ["QR listo para imprimir", 1, 1],
-    ["WhatsApp Business configurado (bienvenida, ausencia y respuestas rápidas)", 1, 1],
-    ["Cambios de precios, platos y promociones", 1, 1],
-    ["Soporte por WhatsApp y página siempre en línea", 1, 1],
-    ["Número de pedido del día (#1, #2…)", 0, 1],
-    ["Reporte mensual de pedidos", 0, 1]
+    ["Carta digital con su logo, colores y productos", 1, 1, 1],
+    ["Pedidos completos directo a su WhatsApp", 1, 1, 1],
+    ["Logo redibujado en alta calidad", 1, 1, 1],
+    ["QR listo para imprimir", 1, 1, 1],
+    ["WhatsApp Business configurado (bienvenida, ausencia y respuestas rápidas)", 1, 1, 1],
+    ["Cambios de precios, platos y promociones", 1, 1, 1],
+    ["Soporte por WhatsApp y página siempre en línea", 1, 1, 1],
+    ["Número de pedido del día (#1, #2…)", 0, 1, 1],
+    ["Reporte mensual de pedidos", 0, 1, 1],
+    ["Pantalla de pedidos en el computador, con sonido", 0, 0, 1],
+    ["Impresión de tirillas para cocina y caja", 0, 0, 1],
+    ["Toma de pedidos de las meseras desde el celular", 0, 0, 1]
   ],
   // Producto de referencia para "Se paga sola"
   ref: {nombre: "una pizza mediana", precio: 28000},
@@ -199,11 +210,12 @@ $("#plans").innerHTML = P.planes.map(p => `<div class="card plan${p.recomendado?
   <h3>Plan ${p.nombre}</h3>
   <div class="num">${fmt(p.montaje)} <small>montaje</small></div>
   <div class="mes">+ ${fmt(p.mensual)} <small>al mes</small></div>
-  <div class="ini"><span>Para empezar (montaje + 1er mes)</span><b>${fmt(p.montaje + p.mensual)}</b></div></div>`).join("");
-$("#cmp").innerHTML = P.incluye.map(([t,a,b]) => `<div class="row"><span>${t}</span>${[a,b].map(v => v?'<i class="si" aria-label="Incluido">✓</i>':'<i class="no" aria-label="No incluido">–</i>').join("")}</div>`).join("");
+  <div class="ini"><span>Para empezar (montaje + 1er mes)</span><b>${fmt(p.montaje + p.mensual)}</b></div>${p.nota ? `<p class="pn">${p.nota}</p>` : ""}</div>`).join("");
+$("#cmp").innerHTML = P.incluye.map(([t,...vs]) => `<div class="row"><span>${t}</span>${vs.map(v => v?'<i class="si" aria-label="Incluido">✓</i>':'<i class="no" aria-label="No incluido">–</i>').join("")}</div>`).join("");
 const base = P.planes[0], plus = P.planes[1];
 const diario = Math.round(base.mensual / 30 / 100) * 100;
-$("#roiTxt").innerHTML = `La mensualidad del Básico cuesta <b>${fmt(base.mensual)}</b>, casi lo mismo que <b>${P.ref.nombre} (${fmt(P.ref.precio)})</b>: unos <b>${fmt(diario)} al día</b>. El Plus son solo <b>${fmt(plus.mensual - base.mensual)} más al mes</b>. Con un pedido extra al mes ya se pagó.`;
+const pro = P.planes[2];
+$("#roiTxt").innerHTML = `La mensualidad del Básico cuesta <b>${fmt(base.mensual)}</b>, casi lo mismo que <b>${P.ref.nombre} (${fmt(P.ref.precio)})</b>: unos <b>${fmt(diario)} al día</b>. El Pro, con impresión y meseras, son <b>${fmt(Math.round(pro.mensual / 30 / 100) * 100)} al día</b>, menos que una gaseosa, y les ahorra anotar cada pedido a mano.`;
 $("#extras").innerHTML = P.extras.map(e => `<div><span>${e.n}<small>${e.d}</small></span><b>${e.p}</b></div>`).join("");
 $("#go").href = "https://wa.me/" + P.whatsapp + "?text=" + encodeURIComponent("Hola Jorge, vi la propuesta y quiero empezar con la carta digital de Pizzas Alex 🍕");
 }

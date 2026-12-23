@@ -40,6 +40,7 @@ pizzas-alex/
 │   ├── propuesta.html   ← Pantalla de costos para el dueño (/propuesta)
 │   ├── reporte.html     ← Reporte de pedidos por día (/reporte, con clave)
 │   ├── cocina.html      ← Pantalla de pedidos e impresión de tirillas (/cocina, con clave)
+│   ├── mesera.html      ← Toma de pedidos de las meseras desde el celular (/mesera, con clave)
 │   ├── logo.svg         ← Logo del restaurante (vector, se ve nítido en cualquier tamaño)
 │   ├── icono.svg        ← Ícono de la pestaña del navegador (la tajada)
 │   ├── icono-180.png    ← Ícono al guardar la página en el celular
@@ -187,6 +188,28 @@ La clave no va en el código ni en GitHub. Para probar en el PC, crea un archivo
 
 ---
 
+## Toma de pedidos de las meseras (plan Pro)
+
+https://pizzas-alex.platos.workers.dev/mesera, en el celular de cada mesera.
+
+- Entran con **su nombre** y la **clave del equipo** (`MESERAS_CLAVE`). El celular lo recuerda.
+- Buscan o eligen productos, con sus opciones, cantidad y nota. Al final escogen la **mesa** (1 a 10, u "Otra" como Barra o Terraza) y tocan **Enviar a cocina**.
+- El pedido llega a `/cocina` con su número del día, la mesa y quién lo tomó. No pasa por WhatsApp.
+- Si se cae el internet, el pedido no se pierde: queda en el celular para reenviarlo.
+- El número de mesas se cambia en `menu.js` (`mesas: 10`).
+- Para tenerla a la mano: en el celular, abrir la página y usar **Agregar a pantalla de inicio**.
+
+### Claves
+
+| Secreto en Cloudflare | Quién la usa | Qué abre |
+|---|---|---|
+| `REPORTE_CLAVE` | El dueño | Reporte, reiniciar conteo, cocina y meseras |
+| `MESERAS_CLAVE` | Meseras y cocina | Solo `/mesera` y `/cocina` (no ve el reporte de ventas) |
+
+Se agregan en **pizzas-alex → Settings → Variables and secrets → Add → Secret**. Si una mesera deja de trabajar, se cambia `MESERAS_CLAVE` y listo.
+
+---
+
 ## Pantalla de cocina e impresión de pedidos
 
 https://pizzas-alex.platos.workers.dev/cocina queda abierta en el computador del restaurante.
@@ -194,7 +217,8 @@ https://pizzas-alex.platos.workers.dev/cocina queda abierta en el computador del
 - Cada pedido que el cliente envía desde la carta aparece solo, **con sonido**, con su número (el mismo del WhatsApp), productos, notas, total, cliente, entrega y forma de pago.
 - **🖨 Imprimir** saca la tirilla de 58 mm y pasa el pedido a "Impresos". Se puede reimprimir.
 - Si el cliente cambia el pedido después de imprimirlo, vuelve a "Por imprimir" marcado como **"Cambió después de imprimir"**, y la tirilla sale con **PEDIDO MODIFICADO**.
-- Se entra con la misma clave del reporte (`REPORTE_CLAVE`).
+- Se entra con la clave del dueño o con la del equipo.
+- Muestra juntos los pedidos de la carta (etiqueta **Carta**) y los de las meseras (etiqueta **Mesa 4**), con filtros para ver solo unos u otros. La tirilla de mesa sale con **MESA 4** en grande y el nombre de la mesera.
 - Si el cliente toca "Enviar" pero no manda el WhatsApp, el pedido igual aparece. Lo normal es imprimir cuando llega el mensaje.
 - Si el contador no respondió (respaldo con código de hora), ese pedido **no** aparece en la pantalla; llega solo por WhatsApp.
 
@@ -222,7 +246,7 @@ https://pizzas-alex.platos.workers.dev/cocina queda abierta en el computador del
 Pantalla para mostrarle al dueño la inversión: https://pizzas-alex.platos.workers.dev/propuesta
 
 - No aparece en la carta; solo la ve quien tenga el enlace.
-- Dos planes: **Básico** ($150.000 + $30.000/mes) y **Plus** ($200.000 + $40.000/mes, con número de pedido y reporte).
+- Tres planes: **Básico** ($150.000 + $30.000/mes), **Plus** ($200.000 + $40.000/mes, con número de pedido y reporte) y **Pro** ($250.000 + $50.000/mes, además con pantalla de cocina, impresión y toma de pedidos de meseras; impresora aparte).
 - Los precios, lo que incluye cada plan, los extras y el WhatsApp del botón "Quiero empezar" se cambian al inicio del `<script>` de `public/propuesta.html` (objeto `P`).
 - Al cerrar el trato se puede borrar el archivo.
 
@@ -265,7 +289,8 @@ La línea del restaurante ya es **WhatsApp Business**. Desde la app, en *Herrami
 - [x] QR que abre la carta (`qr/`)
 - [x] Número de pedido del día y reporte (plan Plus)
 - [x] Pantalla de cocina con impresión de tirillas (`/cocina`)
-- [ ] Configurar el secreto `REPORTE_CLAVE` en Cloudflare
+- [x] Toma de pedidos de meseras (`/mesera`)
+- [ ] Configurar los secretos `REPORTE_CLAVE` y `MESERAS_CLAVE` en Cloudflare
 - [ ] Comprar e instalar la impresora térmica de 58 mm USB
 - [ ] Pruebas en Android, iPhone y navegador de Instagram
 

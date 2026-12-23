@@ -18,7 +18,9 @@ window.CONFIG = {
   demo: true,
   // "plus"   = cada pedido lleva número del día (#1, #2…, se reinicia a medianoche)
   // "basico" = sin número de pedido
-  plan: "plus"
+  plan: "plus",
+  // Número de mesas del local (para la toma de pedidos de las meseras, plan Pro)
+  mesas: 10
 };
 
 /* Tamaños de pizza: v son las opciones y pr sus precios, en el mismo orden */
